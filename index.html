@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quiet, communal; a church noticeboard made with care.
+   IDEA: an advent calendar of 24 doors per activity, opened one a day.
+   PICTURE: your door grid for each activity, with the group's dots beneath.
+   COLOUR and TYPE: advent plum ground band, rose candle for today, white page; Fraunces + Figtree.
+   LAYOUT: one calm column up to 760px; header band, activity cards stacked, admin tools at the end. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8fb,#140d16);--card:light-dark(#ffffff,#1f1622);--ink:light-dark(#22142a,#f3eaf5);
+--muted:light-dark(#6f5f76,#b7a6bd);--line:light-dark(#e6dbe8,#3a2b40);
+--plum:#4b1d52;--plum-2:light-dark(#4b1d52,#8e4a99);--rose:#e0577e;--soft:light-dark(#f2e9f3,#2a1d2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--plum);color:#fbeef6;padding:clamp(26px,5vw,52px) 0 clamp(22px,4vw,40px)}
+header h1{font-size:clamp(34px,7vw,50px)}
+#status{font-size:18px;margin:8px 0 0;color:#f6d3e2}
+#who{margin:14px 0 0;font-size:15px;color:#e8cfe0}
+#who button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:6px 2px;cursor:pointer}
+.candles{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.candles i{width:10px;height:22px;border-radius:3px;background:#7b4a83}
+.candles i.on{background:#f6d3e2}.candles i.now{background:var(--rose);box-shadow:0 -6px 10px -2px #ffb38a}
+main{padding:22px 0 60px}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 16px;color:var(--ink)}
+.note:empty{display:none}
+.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,26px);margin:0 0 20px}
+.act-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.act h2{font-size:clamp(24px,4.5vw,32px)}
+.desc{margin:6px 0 0;color:var(--muted)}
+.meta{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:600 16px Figtree,sans-serif;cursor:pointer;background:var(--plum-2);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn:focus-visible,.door:focus-visible,.dot:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 6px}
+@media(max-width:420px){.doors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:1/1;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);
+ font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;transition:transform .15s,background .15s}
+.door b{font:700 clamp(20px,4vw,26px)/1 Fraunces,serif}
+.door span{font-size:12px;color:var(--muted);margin-top:4px;text-align:center;line-height:1.15}
+.door.done{background:var(--plum-2);border-color:var(--plum-2);color:#fff}
+.door.done span{color:#f3d6e6}
+.door.done::after{content:"";position:absolute;top:6px;right:7px;width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+.door.today{border:3px solid var(--rose)}
+.door:disabled{cursor:default;opacity:.45;border-style:dashed}
+.door:not(:disabled):active{transform:scale(.95)}
+.mine{margin:6px 0 0;font-weight:600}
+.board{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.board h3{font:600 15px Figtree,sans-serif;color:var(--muted);margin:0 0 8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:6px 0}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
+.dot{aspect-ratio:1/1;border-radius:3px;background:var(--soft);border:0;padding:0;min-height:8px}
+button.dot{cursor:pointer}
+.dot.done{background:var(--plum-2)}.dot.today{box-shadow:inset 0 0 0 2px var(--rose)}
+.dot.future{opacity:.35}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .dots{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(12,minmax(0,1fr))}}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:4px 6px}
+form.inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select,textarea{font:16px Figtree,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+form.inline input{flex:1 1 12em;width:auto}
+#admin{border-top:1px solid var(--line);padding-top:24px;margin-top:30px}
+#admin h2{font-size:26px;margin-bottom:6px}
+.field{display:block;margin:12px 0}.field span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.alist{list-style:none;padding:0;margin:12px 0}
+.alist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgb(20 8 24/.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.overlay[hidden]{display:none}
+.sheet{background:var(--card);border-radius:18px;padding:24px;width:min(420px,100%)}
+.sheet h2{font-size:26px;margin-bottom:6px}
+.sheet p{margin:0 0 12px;color:var(--muted)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.foot{text-align:center;font-size:14px;color:var(--muted);margin-top:30px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+@media(prefers-reduced-motion:reduce){.door{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Advent Together</h1>
+  <p id="status">1 to 24 December</p>
+  <div class="candles" id="candles" aria-hidden="true"></div>
+  <p id="who"></p>
+</div></header>
+<main class="wrap">
+  <p class="note" id="note">Loading the group's progress…</p>
+  <div id="acts"></div>
+  <section id="admin" hidden>
+    <h2>Set up this year's activities</h2>
+    <p class="desc">Activities you add here belong to this December only; next year everyone joins afresh. Unlocked with your organiser PIN on this device. <button type="button" class="x" id="lock">Lock</button></p>
+    <ul class="alist" id="alist"></ul>
+    <form id="aform">
+      <h3 id="aformTitle" style="font-size:20px;margin-top:10px">Add an activity</h3>
+      <label class="field"><span>Name</span><input id="fTitle" required maxlength="60" placeholder="Read Luke"></label>
+      <label class="field"><span>Short description</span><input id="fDesc" maxlength="160" placeholder="One chapter a day, finishing on Christmas Eve"></label>
+      <label class="field"><span>Type</span><select id="fKind"><option value="tick">Tick off a daily task</option><option value="run">Daily distance</option></select></label>
+      <div id="tickFields" class="two">
+        <label class="field"><span>Label for each day</span><input id="fPattern" maxlength="40" placeholder="Luke {n}"></label>
+        <label class="field"><span>Counted as</span><input id="fNoun" maxlength="30" placeholder="chapters"></label>
+      </div>
+      <div id="runFields" class="two" hidden>
+        <label class="field"><span>Distance each day</span><input id="fDist" inputmode="decimal" placeholder="5, or 24 values: 3, 2, 6 …"></label>
+        <label class="field"><span>Unit</span><select id="fUnit"><option>km</option><option>miles</option></select></label>
+      </div>
+      <p class="desc" style="font-size:14px">In the day label, {n} becomes the day number, so "Luke {n}" shows Luke 1 to Luke 24. For distances, give one number for every day, or 24 numbers for a different distance each day.</p>
+      <div class="actions"><button type="button" class="btn ghost" id="aCancel" hidden>Cancel</button><button class="btn" id="aSave">Add activity</button></div>
+    </form>
+  </section>
+  <p class="foot"><button type="button" class="x" id="iam">Using a new phone? Find your name</button> · <button type="button" class="x" id="org">Organiser</button></p>
+</main>
+<div class="overlay" id="nameBox" hidden>
+  <form class="sheet" id="nameForm">
+    <h2>What should we call you?</h2>
+    <p>Your name shows on the group board next to your progress. No account needed.</p>
+    <input id="nameIn" maxlength="40" required autocomplete="given-name" placeholder="Your name">
+    <div id="pickWrap" hidden><p style="margin:14px 0 0">Already joined on another phone? Tap your name:</p><div class="pick" id="pick"></div></div>
+    <div class="actions"><button type="button" class="btn ghost" id="nameCancel">Cancel</button><button class="btn">Save</button></div>
+  </form>
+</div>
+<div class="overlay" id="pinBox" hidden>
+  <form class="sheet" id="pinForm">
+    <h2>Organiser</h2>
+    <p>Enter the organiser PIN to set up activities and tick on behalf of others.</p>
+    <input id="pinIn" type="password" required autocomplete="off" placeholder="PIN">
+    <p id="pinErr" style="color:var(--rose);margin:8px 0 0" hidden>That PIN didn't work.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="pinCancel">Cancel</button><button class="btn">Unlock</button></div>
+  </form>
+</div>
+<script>
+{
+/* Supabase project settings. The anon key is public by design; access is limited by row-level security. */
+const SB_URL='__SB_URL__';
+const SB_KEY='__SB_KEY__';
+const YEAR=new Date().getFullYear(),DAYS=24; /* each December shows only that year's activities; people join afresh */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let me=store.get('advent-me'),pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
+const chains={};
+const live=SB_URL.startsWith('https://');
+
+async function api(path,opts={}){
+  const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({},opts,{headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},opts.headers||{})}));
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const rpc=(fn,body)=>api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function today(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+  if(y<YEAR||(y===YEAR&&m<11))return 0; if(y>YEAR)return 25; return Math.min(d.getDate(),25)}
+function label(a,n){return a.kind==='run'?`${fmt(distAt(a,n))} ${a.unit||'km'}`:String(a.pattern||'Day {n}').replace('{n}',n)}
+function distAt(a,n){const d=Array.isArray(a.distances)?a.distances[n-1]:null;return d!=null&&d!==''?+d:(+a.distance||0)}
+function kmDone(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let k=0;for(let n=1;n<=DAYS;n++)if(e.days[n]===true)k+=distAt(a,n);return k}
+function kmAll(a){let k=0;for(let n=1;n<=DAYS;n++)k+=distAt(a,n);return k}
+function entry(m,a){return m&&m.acts&&m.acts[a.id]||null}
+function count(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let c=0;for(let n=1;n<=DAYS;n++)if(e.days[n]===true)c++;return c}
+function fmt(x){return Math.round(x*10)/10}
+function note(t){$('#note').textContent=t||''}
+
+function header(){
+  const t=today(),el=$('#status');
+  if(t===0){const days=Math.ceil((new Date(YEAR,11,1)-new Date())/864e5);
+    const d1s=new Date(YEAR,11,1).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});el.textContent=days<=1?`Starts tomorrow, ${d1s}`:`Starts in ${days} days, on ${d1s}`}
+  else if(t<=DAYS)el.textContent=`Day ${t} of 24 · `+new Date(YEAR,11,t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  else el.textContent='Advent is complete. Happy Christmas!';
+  let c='';for(let n=1;n<=DAYS;n++)c+=`<i class="${n<t?'on':n===t?'now':''}"></i>`;$('#candles').innerHTML=c;
+  const m=me&&members[me];
+  $('#who').innerHTML=m?`Taking part as <strong>${esc(m.name)}</strong> · <button id="rename">Change name</button>`:'';
+}
+
+function render(){
+  header();
+  const t=today(),list=[...acts].sort((a,b)=>(a.ord||0)-(b.ord||0));
+  if(!list.length)$('#acts').innerHTML=`<p class="empty">No activities yet.${canEdit?' Add the first one below.':''}</p>`;
+  else $('#acts').innerHTML=list.map(a=>{
+    const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>y.c-x.c||String(x.m.name).localeCompare(String(y.m.name)));
+    const total=people.reduce((s,p)=>s+p.c,0);
+    const totalTxt=a.kind==='run'?`${fmt(people.reduce((s,p)=>s+p.k,0))} ${esc(a.unit||'km')} run together`:`${total} ${esc(a.noun||'days')} done together`;
+    const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined);
+    let doors='';
+    if(joined){for(let n=1;n<=DAYS;n++){const d=mine.days&&mine.days[n]===true;
+      doors+=`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}" ${n>t?'disabled':''} aria-pressed="${d}" aria-label="Day ${n}, ${esc(label(a,n))}${d?', done':''}"><b>${n}</b><span>${esc(label(a,n))}</span></button>`}}
+    const myC=joined?count(members[me],a):0;
+    const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
+      for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
+        dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, day ${n}"></button>`:`<span class="${cls}"></span>`}
+      return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${p.c}/24</span></div>`}).join('');
+    return `<article class="act" data-a="${esc(a.id)}">
+      <div class="act-head"><div><h2>${esc(a.title)}</h2>${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
+      <p class="meta">${people.length} taking part · ${totalTxt}</p></div>
+      ${live?(joined?'<button class="btn ghost small leave">Leave</button>':'<button class="btn join">Join</button>'):''}</div>
+      ${joined?`<div class="doors">${doors}</div><p class="mine">You: ${myC} of 24${a.kind==='run'?` · ${fmt(kmDone(members[me],a))} of ${fmt(kmAll(a))} ${esc(a.unit||'km')}`:''}${t===0?' · days open from 1 December':''}</p>`:''}
+      <div class="board"><h3>The group</h3>${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
+      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}</div>
+    </article>`}).join('');
+  $('#admin').hidden=!canEdit;
+  if(canEdit)$('#alist').innerHTML=list.map(a=>`<li><span>${esc(a.title)}</span><span><button class="btn ghost small" data-edit="${esc(a.id)}">Edit</button> <button class="btn ghost small" data-del="${esc(a.id)}">${delArm===a.id?'Tap again to delete':'Delete'}</button></span></li>`).join('')||'<li class="desc">None yet.</li>';
+}
+
+async function load(){
+  if(!live||pending)return;
+  try{
+    const [a,p]=await Promise.all([api(`activities?select=*&year=eq.${YEAR}&order=ord`),api('people?select=id,name')]);
+    const x=a.length?await api('participation?select=person_id,activity_id,joined,days&activity_id=in.('+a.map(v=>encodeURIComponent(v.id)).join(',')+')'):[];
+    if(pending)return;
+    const m={};p.forEach(r=>{m[r.id]={name:r.name,acts:{}}});
+    x.forEach(r=>{if(m[r.person_id])m[r.person_id].acts[r.activity_id]={joined:r.joined,days:r.days||{}}});
+    acts=a;members=m;note('');render();
+  }catch(e){note("Can't reach the tracker right now. It will refresh when your connection is back.")}
+}
+function queue(id,fn){pending++;chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(()=>note("That change didn't save. Check your connection and try again.")).finally(()=>{pending--;if(!pending)load()});return chains[id]}
+function savePerson(id,name){members[id]=members[id]||{name,acts:{}};members[id].name=name;render();
+  return queue(id,()=>api('people?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,name})}))}
+function savePart(id,aid,patch){const m=members[id];if(!m)return;const e=m.acts[aid]=Object.assign({joined:true,days:{}},m.acts[aid],patch);render();
+  return queue(id,()=>api('participation?on_conflict=person_id,activity_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({person_id:id,activity_id:aid,joined:e.joined,days:e.days,updated_at:new Date().toISOString()})}))}
+function toggle(id,aid,n){const e=entry(members[id],{id:aid});const days=Object.assign({},e&&e.days);if(days[n]===true)delete days[n];else days[n]=true;savePart(id,aid,{days})}
+
+function askName(join){pendingJoin=join;$('#nameIn').value=(me&&members[me]&&members[me].name)||'';
+  const others=Object.entries(members).filter(([id])=>id!==me);
+  $('#pickWrap').hidden=!(others.length&&!(me&&members[me]));
+  $('#pick').innerHTML=others.map(([id,m])=>`<button type="button" class="btn ghost small" data-pick="${esc(id)}">${esc(m.name)}</button>`).join('');
+  $('#nameBox').hidden=false;$('#nameIn').focus()}
+function adminFail(e){if(String(e&&e.message).includes('wrong pin')){pin=null;canEdit=false;store.set('advent-pin',null);note('Your organiser PIN no longer works. Unlock again from the bottom of the page.')}else note("That change didn't save. Check your connection and try again.");render()}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const art=b.closest('.act'),aid=art&&art.dataset.a;
+  if(b.id==='rename'||b.id==='iam')return askName(null);
+  if(b.id==='org'){if(canEdit){$('#admin').scrollIntoView({behavior:'smooth'});return}$('#pinErr').hidden=true;$('#pinIn').value='';$('#pinBox').hidden=false;$('#pinIn').focus();return}
+  if(b.id==='lock'){pin=null;canEdit=false;store.set('advent-pin',null);render();return}
+  if(b.dataset.pick){me=b.dataset.pick;store.set('advent-me',me);$('#nameBox').hidden=true;if(pendingJoin)savePart(me,pendingJoin,{joined:true});pendingJoin=null;render();return}
+  if(b.classList.contains('join')){if(!me||!members[me])return askName(aid);return savePart(me,aid,{joined:true})}
+  if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
+  if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
+  if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
+  if(b.dataset.rm)return savePart(b.dataset.rm,aid,{joined:false});
+  if(b.dataset.edit){const a=acts.find(x=>x.id===b.dataset.edit);if(!a)return;editing=a.id;
+    $('#fTitle').value=a.title||'';$('#fDesc').value=a.descr||'';$('#fKind').value=a.kind||'tick';$('#fPattern').value=a.pattern||'';$('#fNoun').value=a.noun||'';
+    $('#fDist').value=Array.isArray(a.distances)?a.distances.join(', '):(a.distance||'');$('#fUnit').value=a.unit||'km';kindSwap();$('#aformTitle').textContent='Edit activity';$('#aSave').textContent='Save changes';$('#aCancel').hidden=false;$('#aform').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.del){if(delArm!==b.dataset.del){delArm=b.dataset.del;render();return}
+    const id=b.dataset.del;delArm=null;acts=acts.filter(a=>a.id!==id);render();rpc('admin_delete_activity',{pin,aid:id}).then(load,adminFail);return}
+});
+document.addEventListener('submit',e=>{
+  if(!e.target.classList.contains('addp'))return;e.preventDefault();
+  const inp=e.target.querySelector('input'),name=inp.value.trim().slice(0,40),aid=e.target.closest('.act').dataset.a;if(!name)return;
+  const ex=Object.entries(members).find(([,m])=>String(m.name).toLowerCase()===name.toLowerCase());
+  const id=ex?ex[0]:newId();
+  (ex?Promise.resolve():savePerson(id,name)).then(()=>savePart(id,aid,{joined:true}));inp.value='';
+});
+$('#nameForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#nameIn').value.trim().slice(0,40);if(!name)return;
+  $('#nameBox').hidden=true;if(!me){me=newId();store.set('advent-me',me)}
+  const j=pendingJoin;pendingJoin=null;savePerson(me,name).then(()=>{if(j)savePart(me,j,{joined:true})})});
+$('#nameCancel').addEventListener('click',()=>{$('#nameBox').hidden=true;pendingJoin=null});
+$('#pinCancel').addEventListener('click',()=>{$('#pinBox').hidden=true});
+$('#pinForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pinIn').value;
+  try{const ok=await rpc('admin_check',{pin:p});if(ok===true){pin=p;canEdit=true;store.set('advent-pin',p);$('#pinBox').hidden=true;render();$('#admin').scrollIntoView({behavior:'smooth'})}else $('#pinErr').hidden=false}
+  catch(err){$('#pinErr').hidden=false}});
+function parseDist(kind){if(kind!=='run')return{distance:null,distances:null};const v=$('#fDist').value.split(/[\s,;]+/).filter(Boolean).map(Number).filter(x=>x>0);
+  if(v.length>=DAYS)return{distance:v[0],distances:v.slice(0,DAYS)};return{distance:v[0]||5,distances:null}}
+function kindSwap(){const run=$('#fKind').value==='run';$('#runFields').hidden=!run;$('#tickFields').hidden=run}
+$('#fKind').addEventListener('change',kindSwap);
+function resetForm(){editing=null;$('#aform').reset();kindSwap();$('#aformTitle').textContent='Add an activity';$('#aSave').textContent='Add activity';$('#aCancel').hidden=true}
+$('#aCancel').addEventListener('click',resetForm);
+$('#aform').addEventListener('submit',e=>{e.preventDefault();
+  const title=$('#fTitle').value.trim();if(!title)return;const kind=$('#fKind').value;
+  const old=editing&&acts.find(a=>a.id===editing);
+  const a={year:old?(old.year||YEAR):YEAR,id:editing||(title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'activity')+'_'+YEAR+'_'+Math.random().toString(36).slice(2,6),
+    title,descr:$('#fDesc').value.trim(),kind,pattern:$('#fPattern').value.trim()||'Day {n}',noun:$('#fNoun').value.trim()||'days',
+    ...parseDist(kind),unit:$('#fUnit').value,ord:old?(old.ord||0):acts.reduce((m,x)=>Math.max(m,x.ord||0),0)+1};
+  acts=acts.filter(x=>x.id!==a.id).concat([a]);render();rpc('admin_save_activity',{pin,a}).then(load,adminFail);resetForm()});
+
+if(!live){note('Preview: this copy is not connected to a database yet.');
+  acts=[{id:'luke_2026',title:'Read Luke',descr:'One chapter of Luke a day, finishing the book on Christmas Eve.',kind:'tick',pattern:'Luke {n}',noun:'chapters',ord:1},{id:'run_2026',title:'Daily run',descr:'100 km over advent, with longer runs on Sundays.',kind:'run',distance:2,distances:[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7],unit:'km',ord:2}];}
+render();load();
+setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+</script>
+</body>
+</html>
