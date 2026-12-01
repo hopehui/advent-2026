@@ -141,8 +141,8 @@ form.inline input{flex:1 1 12em;width:auto}
 <script>
 {
 /* Supabase project settings. The anon key is public by design; access is limited by row-level security. */
-const SB_URL='__SB_URL__';
-const SB_KEY='__SB_KEY__';
+const SB_URL='https://kuljclnmtbcfvilqwgwg.supabase.co';
+const SB_KEY='sb_publishable_REQoHudXpc4w440SJlYqlg_g66Xs292';
 const YEAR=new Date().getFullYear(),DAYS=24; /* each December shows only that year's activities; people join afresh */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -152,7 +152,7 @@ const chains={};
 const live=SB_URL.startsWith('https://');
 
 async function api(path,opts={}){
-  const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({},opts,{headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},opts.headers||{})}));
+  const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({},opts,{headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{},opts.headers||{})}));
   if(!r.ok)throw new Error(await r.text());
   const t=await r.text();return t?JSON.parse(t):null;
 }
