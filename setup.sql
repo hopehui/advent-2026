@@ -1,8 +1,7 @@
 -- Advent Together: database setup for Supabase (project: advent).
--- Safe to run again. Activities belong to a year, so each December people join that year's activities afresh;
+-- Paste this whole file into Supabase > SQL Editor > New query, then press Run.
+-- Activities belong to a year, so each December people join that year's activities afresh;
 -- earlier years stay in the tables as history.
--- 1) Change the organiser PIN on the line marked CHANGE ME below.
--- 2) Paste this whole file into Supabase > SQL Editor > New query, then press Run.
 
 create table if not exists activities (
   id text primary key,
@@ -14,10 +13,10 @@ create table if not exists activities (
   distance numeric default 5,
   unit text default 'km',
   ord int default 0,
+  distances jsonb,  -- optional per-day distances, day 1 first
+  year int not null default 2026,
   created_at timestamptz default now()
 );
-alter table activities add column if not exists distances jsonb;  -- optional per-day distances, day 1 first
-alter table activities add column if not exists year int not null default 2026;
 create index if not exists activities_year_idx on activities(year);
 
 create table if not exists people (
@@ -36,7 +35,7 @@ create table if not exists participation (
 );
 
 create table if not exists settings (key text primary key, value text not null);
-insert into settings(key, value) values ('admin_pin', 'advent2026')  -- CHANGE ME: your organiser PIN
+insert into settings(key, value) values ('admin_pin', 'change-me')  -- CHANGE ME: your organiser PIN (keep your real PIN out of this public repo)
 on conflict (key) do update set value = excluded.value;
 
 alter table activities enable row level security;
@@ -98,16 +97,9 @@ grant execute on function admin_save_activity(text, jsonb) to anon;
 grant execute on function admin_delete_activity(text, text) to anon;
 grant execute on function admin_delete_person(text, text) to anon;
 
--- Starter activities for 2026, added only if 2026 has none yet (you can edit or delete these on the site).
-insert into activities(id, title, descr, kind, pattern, noun, distance, unit, ord, distances, year)
-select * from (values
-  ('luke_2026', 'Read Luke', 'One chapter of Luke a day, finishing the book on Christmas Eve.', 'tick', 'Luke {n}', 'chapters', null::numeric, null, 1, null::jsonb, 2026),
+-- Starter activities for 2026 (you can edit or delete these on the site).
+insert into activities(id, title, descr, kind, pattern, noun, distance, unit, ord, distances, year) values
+  ('luke_2026', 'Read Luke', 'One chapter of Luke a day, finishing the book on Christmas Eve.', 'tick', 'Luke {n}', 'chapters', null, null, 1, null, 2026),
   ('run_2026', 'Daily run', '100 km over advent, with longer runs on Sundays.', 'run', null, null, 2, 'km', 2,
    '[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7]'::jsonb, 2026)
-) as v
-where not exists (select 1 from activities where year = 2026);
-
--- Tidy-ups for anyone who ran an earlier version of this file.
-update activities set distances = '[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7]'::jsonb, distance = 2
-where year = 2026 and kind = 'run' and distances is null and id = 'run';
-update activities set title = 'Daily run' where title = 'Runmas';
+on conflict (id) do nothing;
