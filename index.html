@@ -84,7 +84,13 @@ button.pd{cursor:pointer;-webkit-appearance:none;appearance:none;color:inherit}.
 .stat small{display:block;font-size:13px;color:var(--muted)}
 .stat b{display:block;font-size:clamp(26px,7vw,34px);font-weight:400;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat b i{font-style:normal;font-size:14px;color:var(--muted);margin-left:2px}
-.board{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.board{margin-top:14px}
+.grpbody{padding-top:6px}
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 15px "Inter Tight",sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--dark);color:var(--on-dark)}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .board h3{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 4px}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:4px 0}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -126,6 +132,7 @@ form.inline input{flex:1 1 12em;width:auto}
 </div></div></header>
 <main class="wrap">
   <p class="note" id="note">Loading the group's progress…</p>
+  <nav class="tabs" id="tabs" aria-label="Challenges" hidden></nav>
   <div id="acts"></div>
   <section id="admin" class="card" hidden>
     <h2>Set up this year's activities</h2>
@@ -180,7 +187,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let me=store.get('advent-me'),code=store.get('advent-code'),sheetMode='new',pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
-const chains={},openPlans=new Set();
+const chains={},openPlans=new Set();let curTab=store.get('advent-tab');
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.plan){d.open?openPlans.add(d.dataset.plan):openPlans.delete(d.dataset.plan)}},true);
 const live=SB_URL.startsWith('https://');
 
@@ -217,7 +224,10 @@ function render(){
   header();
   const t=today(),list=[...acts].sort((a,b)=>(a.ord||0)-(b.ord||0));
   if(!list.length)$('#acts').innerHTML=`<p class="empty">No activities yet.${canEdit?' Add the first one below.':''}</p>`;
-  else $('#acts').innerHTML=list.map(a=>{
+  if(list.length&&!list.some(a=>a.id===curTab))curTab=list[0].id;
+  $('#tabs').hidden=list.length<2;
+  $('#tabs').innerHTML=list.map(a=>`<button class="tab${a.id===curTab?' on':''}" data-tab="${esc(a.id)}" aria-pressed="${a.id===curTab}">${esc(a.title)}</button>`).join('');
+  if(list.length)$('#acts').innerHTML=list.filter(a=>list.length<2||a.id===curTab).map(a=>{
     const run=a.kind==='run',unit=esc(a.unit||'km');
     const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>String(x.m.name).localeCompare(String(y.m.name)));
     const groupTotal=run?`${fmt(people.reduce((s,p)=>s+p.k,0))}<i>${unit}</i>`:`${people.reduce((s,p)=>s+p.c,0)}<i>${esc(a.noun||'days')}</i>`;
@@ -249,8 +259,8 @@ function render(){
         <div class="stat"><small>${run?'Distance':'Streak'}</small><b>${run?`${fmt(kmDone(m,a))}<i>${unit}</i>`:`${st}<i>days</i>`}</b></div>
         <div class="stat"><small>Group</small><b>${groupTotal}</b></div></div>`
       :`<div class="todayrow"><div><small>${run?'Pick the days you want':'Daily challenge'}</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
-      <div class="board"><h3>The group</h3>${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
-      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}
+      <div class="board"><details class="plan grp" data-plan="g_${esc(a.id)}"${openPlans.has('g_'+a.id)?' open':''}><summary><span>Group <small>· ${people.length} ${people.length===1?'person':'people'}${people.length&&t>=1&&t<=DAYS?` · ${people.filter(p=>p.m.acts[a.id].days&&p.m.acts[a.id].days[t]===true).length} ${run?'ran':'done'} today`:''}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="grpbody">${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
+      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}</div></details>
       ${joined&&live?'<p style="margin:10px 0 0;text-align:right"><button class="x leave">Leave this activity</button></p>':''}</div>
     </article>`}).join('');
   $('#admin').hidden=!canEdit;
@@ -305,6 +315,7 @@ document.addEventListener('click',async e=>{
   if(b.classList.contains('join')){if(!me||!members[me])return openSheet('new',aid);if(!code)return openSheet('setcode',aid);return savePart(me,aid,{joined:true})}
   if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
   if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
+  if(b.dataset.tab){curTab=b.dataset.tab;store.set('advent-tab',curTab);render();return}
   if(b.dataset.today)return toggle(me,aid,b.dataset.today);
   if(b.classList.contains('pd'))return toggle(me,aid,b.dataset.d);
   if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
