@@ -60,6 +60,12 @@ create policy "read participation" on participation for select using (true);
 create policy "add participation" on participation for insert with check (true);
 create policy "change participation" on participation for update using (true) with check (true);
 
+-- Table access for the website (newer Supabase projects don't grant this automatically).
+grant usage on schema public to anon;
+grant select on activities, people, participation to anon;
+grant insert, update on people, participation to anon;
+revoke all on settings from anon;
+
 -- Organiser-only actions, checked against the PIN.
 create or replace function admin_check(pin text) returns boolean
 language sql security definer set search_path = public as $$
