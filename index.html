@@ -59,11 +59,13 @@ span.door{cursor:default}
 .plan summary small{color:var(--muted);font-weight:400;font-size:14px}
 .plan summary .chev{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
 .plan summary .chev::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+button.pd{cursor:pointer}button.pd:active{transform:scale(.95)}.pd.future{opacity:.5}
 .plan[open] summary .chev::after{transform:rotate(-135deg) translate(-2px,-1px)}
 .plan .chev .o{display:none}.plan[open] .chev .o{display:inline}.plan[open] .chev .c{display:none}
 .plangrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
 .pw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
-.pd{background:var(--soft);border-radius:10px;padding:6px 4px 7px;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}.pd b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:500;color:var(--ink);margin-top:3px;white-space:nowrap}
+.pd{background:var(--soft);border:0;font:inherit;min-height:44px;border-radius:10px;padding:6px 4px 7px;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}.pd b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:500;color:var(--ink);margin-top:3px;white-space:nowrap}
 .pd.today{box-shadow:inset 0 0 0 2px var(--ink)}.pd.done,.pd.today.done{box-shadow:inset 0 0 0 2px var(--gold)}
 .door.today.done::before{background:var(--gold)}
 .door:disabled{cursor:default}.door:disabled::before{opacity:.45}
@@ -221,8 +223,11 @@ function render(){
       strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
         :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
     const off=(new Date(YEAR,11,1).getDay()+6)%7;
-    const plan=run?`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>Day-by-day distances <small>· ${fmt(kmAll(a))} ${unit}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
-      return `<div class="pd${d?' done':''}${n===t?' today':''}"${n===1&&off?` style="grid-column-start:${off+1}"`:''}>${n}<b>${fmt(distAt(a,n))}<i style="font-style:normal;font-size:10px;color:var(--muted);margin-left:1px">${unit}</i></b></div>`}).join('')}</div></details>`:'';
+    const missed=joined&&!run?Array.from({length:Math.min(t-1,DAYS)},(_,i)=>i+1).filter(n=>!(mine.days&&mine.days[n]===true)).length:0;
+    const plan=`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>${run?'Day-by-day distances':'Day by day'} <small>· ${run?`${fmt(kmAll(a))} ${unit}`:missed?`${missed} to catch up`:joined?'tap to tick':'24 days'}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary>${joined?'<p class="hint">Tap a day to tick or untick it. Future days open on the day.</p>':''}<div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true,can=joined&&n<=t,st=n===1&&off?` style="grid-column-start:${off+1}"`:'';
+      const inner=run?`${n}<b>${fmt(distAt(a,n))}<i style="font-style:normal;font-size:10px;color:var(--muted);margin-left:1px">${unit}</i></b>`:`<b>${n}</b>`;
+      return can?`<button class="pd${d?' done':''}${n===t?' today':''}" data-d="${n}"${st} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}">${inner}</button>`
+        :`<div class="pd${n>t?' future':''}${n===t?' today':''}"${st}>${inner}</div>`}).join('')}</div></details>`;
     const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
       for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
@@ -296,6 +301,7 @@ document.addEventListener('click',async e=>{
   if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
   if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
   if(b.dataset.today)return toggle(me,aid,b.dataset.today);
+  if(b.classList.contains('pd'))return toggle(me,aid,b.dataset.d);
   if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
   if(b.dataset.rm)return savePart(b.dataset.rm,aid,{joined:false});
   if(b.dataset.edit){const a=acts.find(x=>x.id===b.dataset.edit);if(!a)return;editing=a.id;
