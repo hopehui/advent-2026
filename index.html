@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advent Together</title>
+<title>Advent 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -175,6 +175,7 @@ function fmt(x){return Math.round(x*10)/10}
 function note(t){$('#note').textContent=t||''}
 
 function header(){
+  document.title="Advent "+YEAR;
   const t=today(),el=$('#status');
   el.textContent=t===0?'Starts 1 Dec':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   const m=me&&members[me];
