@@ -173,7 +173,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let me=store.get('advent-me'),code=store.get('advent-code'),sheetMode='new',pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
-const chains={};
+const chains={},openPlans=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.plan){d.open?openPlans.add(d.dataset.plan):openPlans.delete(d.dataset.plan)}},true);
 const live=SB_URL.startsWith('https://');
 
 async function api(path,opts={}){
@@ -221,7 +222,7 @@ function render(){
       strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
         :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
     const off=(new Date(YEAR,11,1).getDay()+6)%7;
-    const plan=run?`<details class="plan"><summary><span>Day-by-day distances <small>· ${fmt(kmAll(a))} ${unit}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
+    const plan=run?`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>Day-by-day distances <small>· ${fmt(kmAll(a))} ${unit}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
       return `<div class="pd${d?' done':''}${n===t?' today':''}"${n===1&&off?` style="grid-column-start:${off+1}"`:''}>${n}<b>${fmt(distAt(a,n))}<i style="font-style:normal;font-size:10px;color:var(--muted);margin-left:1px">${unit}</i></b></div>`}).join('')}</div></details>`:'';
     const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
