@@ -173,7 +173,7 @@ html.land #landing{display:flex}html.land body{overflow:hidden}
       <div class="actions"><button type="button" class="btn ghost" id="aCancel" hidden>Cancel</button><button class="btn" id="aSave">Add activity</button></div>
     </form>
   </section>
-  <p class="foot"><button type="button" class="x" id="iam">Sign in on another device</button> · <button type="button" class="x" id="org">Organiser</button></p>
+  <p class="foot"><button type="button" class="x" id="iam">Sign in</button> · <button type="button" class="x" id="org">Organiser</button></p>
 </main>
 <div class="overlay" id="nameBox" hidden>
   <form class="sheet" id="nameForm">
@@ -235,6 +235,7 @@ function header(){
   const m=me&&members[me];
   $('#hi').textContent=m?'Welcome':'Welcome to';$('#hname').textContent=m?m.name:'Advent '+YEAR;
   $('#who').innerHTML=m?`<button id="rename">Change name</button>`:'';
+  $('#iam').textContent=m&&code?'Signed in as '+m.name:'Sign in';
 }
 
 function streak(m,a,t){const e=entry(m,a);if(!e||!e.days||t<1)return 0;let n=Math.min(t,DAYS);if(e.days[n]!==true)n--;let s=0;while(n>=1&&e.days[n]===true){s++;n--}return s}
