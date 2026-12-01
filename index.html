@@ -17,17 +17,23 @@
 --muted:light-dark(#8d8b85,#9a978f);--line:light-dark(#e7e5df,#2e2d2a);--off:light-dark(#d9d6ce,#3a3935);
 --gold:#e0a920;--soft:light-dark(#f4f3ef,#252522);--dark:light-dark(#121212,#f2f1ec);--on-dark:light-dark(#fff,#121212)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;font-weight:500;line-height:1.08;text-wrap:balance}
 .wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
-header{padding:clamp(32px,7vw,64px) 0 22px}
+header{padding:clamp(14px,4vw,40px) 0 16px}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:clamp(24px,6vw,40px) 22px 22px;color:#fff;background:#17110f;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.hero::before{content:"";position:absolute;inset:-20%;z-index:-2;filter:blur(38px);
+ background:radial-gradient(40% 55% at 70% 30%,#e8742c 0,transparent 70%),radial-gradient(35% 45% at 30% 65%,#b8462a 0,transparent 70%),radial-gradient(45% 40% at 85% 80%,#f1c27a 0,transparent 70%),radial-gradient(60% 60% at 10% 10%,#3b2a4a 0,transparent 70%),linear-gradient(160deg,#2a1d24,#0e0b0b)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.32;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .hi{color:rgb(255 255 255/.7)}.hero .pill{background:rgb(255 255 255/.16);color:#fff;backdrop-filter:blur(6px)}
+.hero #who{color:rgb(255 255 255/.75);margin-top:18px}.hero #who button{color:#fff}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hi{font-size:clamp(36px,9vw,48px);font-weight:300;color:var(--muted);line-height:1.05;margin:0}
 header h1{font-size:clamp(36px,9vw,48px);font-weight:400;letter-spacing:-.01em}
 .pill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink)}
 .card .pill{background:var(--soft)}
-header .pill{background:var(--card)}
 #who{margin:12px 0 0;font-size:14px;color:var(--muted)}
 #who button{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:6px 2px;cursor:pointer}
 main{padding:0 0 60px}
@@ -60,7 +66,7 @@ main{padding:0 0 60px}
 .stat b i{font-style:normal;font-size:14px;color:var(--muted);margin-left:2px}
 .board{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .board h3{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 4px}
-.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:4px 0}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:4px 0}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
 .dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
@@ -94,10 +100,10 @@ form.inline input{flex:1 1 12em;width:auto}
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<header><div class="wrap"><div class="hero">
   <div class="top"><div><p class="hi" id="hi">Welcome to</p><h1 id="hname">Advent</h1></div><span class="pill" id="status">1–24 Dec</span></div>
   <p id="who"></p>
-</div></header>
+</div></div></header>
 <main class="wrap">
   <p class="note" id="note">Loading the group's progress…</p>
   <div id="acts"></div>
@@ -122,15 +128,17 @@ form.inline input{flex:1 1 12em;width:auto}
       <div class="actions"><button type="button" class="btn ghost" id="aCancel" hidden>Cancel</button><button class="btn" id="aSave">Add activity</button></div>
     </form>
   </section>
-  <p class="foot"><button type="button" class="x" id="iam">Using a new phone? Find your name</button> · <button type="button" class="x" id="org">Organiser</button></p>
+  <p class="foot"><button type="button" class="x" id="iam">Sign in on another device</button> · <button type="button" class="x" id="org">Organiser</button></p>
 </main>
 <div class="overlay" id="nameBox" hidden>
   <form class="sheet" id="nameForm">
-    <h2>What should we call you?</h2>
-    <p>Your name shows on the group board next to your progress. No account needed.</p>
-    <input id="nameIn" maxlength="40" required autocomplete="given-name" placeholder="Your name">
-    <div id="pickWrap" hidden><p style="margin:14px 0 0">Already joined on another phone? Tap your name:</p><div class="pick" id="pick"></div></div>
-    <div class="actions"><button type="button" class="btn ghost" id="nameCancel">Cancel</button><button class="btn">Save</button></div>
+    <h2 id="nmTitle">Join in</h2>
+    <p id="nmText"></p>
+    <label class="field" id="nameWrap"><span>Your name</span><input id="nameIn" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
+    <label class="field" id="codeWrap"><span id="codeLbl">Choose a 4-digit code</span><input id="codeIn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></label>
+    <p id="nmErr" style="color:#c43d3d;margin:4px 0 0" hidden></p>
+    <p style="margin:10px 0 0"><button type="button" class="x" id="nmSwitch"></button></p>
+    <div class="actions"><button type="button" class="btn ghost" id="nameCancel">Cancel</button><button class="btn" id="nmGo">Save</button></div>
   </form>
 </div>
 <div class="overlay" id="pinBox" hidden>
@@ -151,7 +159,7 @@ const YEAR=new Date().getFullYear(),DAYS=24; /* each December shows only that ye
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-let me=store.get('advent-me'),pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
+let me=store.get('advent-me'),code=store.get('advent-code'),sheetMode='new',pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
 const chains={};
 const live=SB_URL.startsWith('https://');
 
@@ -190,7 +198,7 @@ function render(){
   if(!list.length)$('#acts').innerHTML=`<p class="empty">No activities yet.${canEdit?' Add the first one below.':''}</p>`;
   else $('#acts').innerHTML=list.map(a=>{
     const run=a.kind==='run',unit=esc(a.unit||'km');
-    const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>y.c-x.c||String(x.m.name).localeCompare(String(y.m.name)));
+    const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>String(x.m.name).localeCompare(String(y.m.name)));
     const groupTotal=run?`${fmt(people.reduce((s,p)=>s+p.k,0))}<i>${unit}</i>`:`${people.reduce((s,p)=>s+p.c,0)}<i>${esc(a.noun||'days')}</i>`;
     const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined),m=members[me];
     const myC=joined?count(m,a):0,st=joined?streak(m,a,t):0;
@@ -201,17 +209,17 @@ function render(){
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
       for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
         dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, ${n} December"></button>`:`<span class="${cls}"></span>`}
-      return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${p.c}/24</span></div>`}).join('');
+      return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button> <button class="x" data-reset="${esc(p.id)}" style="font-size:13px">reset code</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${run?`${fmt(p.k)} ${unit}`:`${p.c}/24`}</span></div>`}).join('');
     return `<article class="act" data-a="${esc(a.id)}">
-      <div class="act-head"><h2>${esc(a.title)}</h2>${joined?`<span class="pill">${st} day streak</span>`:`<span class="pill">${people.length} joined</span>`}</div>
+      <div class="act-head"><h2>${esc(a.title)}</h2>${joined?`<span class="pill">${run?`${fmt(kmDone(m,a))} ${unit} done`:`${st} day streak`}</span>`:`<span class="pill">${people.length} joined</span>`}</div>
       ${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
       ${joined?`<div class="strip">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>
-        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December</small><b>${esc(label(a,t))}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>`
+        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December${run?' · optional':''}</small><b>${esc(label(a,t))}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>`
           :t===0?`<div class="todayrow"><div><small>Starts 1 December</small><b>${esc(label(a,1))}</b></div></div>`:''}
-        <div class="stats"><div class="stat"><small>Done</small><b>${myC}<i>/24</i></b></div>
+        <div class="stats"><div class="stat"><small>${run?'Runs':'Done'}</small><b>${myC}<i>${run?(myC===1?'run':'runs'):'/24'}</i></b></div>
         <div class="stat"><small>${run?'Distance':'Streak'}</small><b>${run?`${fmt(kmDone(m,a))}<i>${unit}</i>`:`${st}<i>days</i>`}</b></div>
         <div class="stat"><small>Group</small><b>${groupTotal}</b></div></div>`
-      :`<div class="todayrow"><div><small>Daily challenge</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
+      :`<div class="todayrow"><div><small>${run?'Pick the days you want':'Daily challenge'}</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
       <div class="board"><h3>The group</h3>${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
       ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}
       ${joined&&live?'<p style="margin:10px 0 0;text-align:right"><button class="x leave">Leave this activity</button></p>':''}</div>
@@ -231,28 +239,41 @@ async function load(){
     acts=a;members=m;note('');render();
   }catch(e){note("Can't reach the tracker right now. It will refresh when your connection is back.")}
 }
-function queue(id,fn){pending++;chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(()=>note("That change didn't save. Check your connection and try again.")).finally(()=>{pending--;if(!pending)load()});return chains[id]}
-function savePerson(id,name){members[id]=members[id]||{name,acts:{}};members[id].name=name;render();
-  return queue(id,()=>api('people?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,name})}))}
-function savePart(id,aid,patch){const m=members[id];if(!m)return;const e=m.acts[aid]=Object.assign({joined:true,days:{}},m.acts[aid],patch);render();
-  return queue(id,()=>api('participation?on_conflict=person_id,activity_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({person_id:id,activity_id:aid,joined:e.joined,days:e.days,updated_at:new Date().toISOString()})}))}
+function codeFail(){code=null;store.set('advent-code',null);note('Your code needs checking. Sign in again with your name and code.');openSheet('signin',null)}
+function queue(id,fn){pending++;chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(e=>{const m=String(e&&e.message);
+  if(m.includes('wrong code'))codeFail();else if(m.includes('wrong pin'))adminFail(e);else note("That change didn't save. Check your connection and try again.")}).finally(()=>{pending--;if(!pending)load()});return chains[id]}
+function savePart(id,aid,patch){const m=members[id];if(!m)return;
+  const self=id===me;
+  if(self&&!code){pendingJoin=null;return openSheet(m?'setcode':'new',null)}
+  if(!self&&!canEdit)return;
+  const e=m.acts[aid]=Object.assign({joined:true,days:{}},m.acts[aid],patch);render();
+  return queue(id,()=>self?rpc('save_days',{pid:id,pcode:code,aid,pjoined:e.joined,pdays:e.days}):rpc('admin_save_days',{pin,pid:id,aid,pjoined:e.joined,pdays:e.days}))}
 function toggle(id,aid,n){const e=entry(members[id],{id:aid});const days=Object.assign({},e&&e.days);if(days[n]===true)delete days[n];else days[n]=true;savePart(id,aid,{days})}
 
-function askName(join){pendingJoin=join;$('#nameIn').value=(me&&members[me]&&members[me].name)||'';
-  const others=Object.entries(members).filter(([id])=>id!==me);
-  $('#pickWrap').hidden=!(others.length&&!(me&&members[me]));
-  $('#pick').innerHTML=others.map(([id,m])=>`<button type="button" class="btn ghost small" data-pick="${esc(id)}">${esc(m.name)}</button>`).join('');
-  $('#nameBox').hidden=false;$('#nameIn').focus()}
+const SHEETS={
+  new:['Join in','Your name shows on the group board. Choose a 4-digit code so you can sign in on your other devices and only you can tick your days.','Choose a 4-digit code','Joined before? Sign in with your name and code','Join'],
+  signin:['Sign in','Enter the name and 4-digit code you joined with.','Your 4-digit code','New here? Join instead','Sign in'],
+  setcode:['Choose your code','Pick a 4-digit code. You will use it with your name to sign in on other devices.','Choose a 4-digit code','','Save'],
+  rename:['Change your name','This is the name the group sees.','','','Save']};
+function openSheet(mode,join){sheetMode=mode;if(join!==undefined)pendingJoin=join;const c=SHEETS[mode];
+  $('#nmTitle').textContent=c[0];$('#nmText').textContent=c[1];$('#codeLbl').textContent=c[2];$('#nmSwitch').textContent=c[3];$('#nmSwitch').hidden=!c[3];$('#nmGo').textContent=c[4];
+  $('#codeWrap').hidden=mode==='rename';$('#nmErr').hidden=true;$('#codeIn').value='';
+  $('#nameIn').value=(mode!=='signin'&&me&&members[me]&&members[me].name)||'';
+  $('#nameWrap').hidden=mode==='setcode';
+  $('#nameBox').hidden=false;(mode==='setcode'?$('#codeIn'):$('#nameIn')).focus()}
+function askName(join){openSheet(me&&members[me]?(code?'rename':'setcode'):'new',join)}
 function adminFail(e){if(String(e&&e.message).includes('wrong pin')){pin=null;canEdit=false;store.set('advent-pin',null);note('Your organiser PIN no longer works. Unlock again from the bottom of the page.')}else note("That change didn't save. Check your connection and try again.");render()}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const art=b.closest('.act'),aid=art&&art.dataset.a;
-  if(b.id==='rename'||b.id==='iam')return askName(null);
+  if(b.id==='rename')return askName(null);
+  if(b.id==='iam')return openSheet('signin',null);
+  if(b.id==='nmSwitch')return openSheet(sheetMode==='signin'?'new':'signin');
+  if(b.dataset.reset){rpc('admin_reset_code',{pin,pid:b.dataset.reset}).then(()=>note('Code cleared. They can sign in with their name and a new code.'),adminFail);return}
   if(b.id==='org'){if(canEdit){$('#admin').scrollIntoView({behavior:'smooth'});return}$('#pinErr').hidden=true;$('#pinIn').value='';$('#pinBox').hidden=false;$('#pinIn').focus();return}
   if(b.id==='lock'){pin=null;canEdit=false;store.set('advent-pin',null);render();return}
-  if(b.dataset.pick){me=b.dataset.pick;store.set('advent-me',me);$('#nameBox').hidden=true;if(pendingJoin)savePart(me,pendingJoin,{joined:true});pendingJoin=null;render();return}
-  if(b.classList.contains('join')){if(!me||!members[me])return askName(aid);return savePart(me,aid,{joined:true})}
+  if(b.classList.contains('join')){if(!me||!members[me])return openSheet('new',aid);if(!code)return openSheet('setcode',aid);return savePart(me,aid,{joined:true})}
   if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
   if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
   if(b.dataset.today)return toggle(me,aid,b.dataset.today);
@@ -269,11 +290,23 @@ document.addEventListener('submit',e=>{
   const inp=e.target.querySelector('input'),name=inp.value.trim().slice(0,40),aid=e.target.closest('.act').dataset.a;if(!name)return;
   const ex=Object.entries(members).find(([,m])=>String(m.name).toLowerCase()===name.toLowerCase());
   const id=ex?ex[0]:newId();
-  (ex?Promise.resolve():savePerson(id,name)).then(()=>savePart(id,aid,{joined:true}));inp.value='';
+  if(!ex){members[id]={name,acts:{}};render()}
+  (ex?Promise.resolve():queue(id,()=>rpc('admin_add_person',{pin,pid:id,pname:name}))).then(()=>savePart(id,aid,{joined:true}));inp.value='';
 });
-$('#nameForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#nameIn').value.trim().slice(0,40);if(!name)return;
-  $('#nameBox').hidden=true;if(!me){me=newId();store.set('advent-me',me)}
-  const j=pendingJoin;pendingJoin=null;savePerson(me,name).then(()=>{if(j)savePart(me,j,{joined:true})})});
+$('#nameForm').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('#nameIn').value.trim().slice(0,40),pc=$('#codeIn').value.trim(),err=t=>{$('#nmErr').textContent=t;$('#nmErr').hidden=false};
+  if(sheetMode!=='setcode'&&!name)return err('Please enter your name.');
+  if(sheetMode!=='rename'&&!/^[0-9]{4}$/.test(pc))return err('The code is 4 digits.');
+  $('#nmGo').disabled=true;
+  try{
+    if(sheetMode==='signin'){const id=await rpc('person_signin',{pname:name,pcode:pc});me=id;code=pc}
+    else{if(!me)me=newId();const nm=sheetMode==='setcode'?((members[me]&&members[me].name)||name):name,pcode=sheetMode==='rename'?code:pc;
+      await rpc('person_join',{pid:me,pname:nm,pcode});code=pcode;members[me]=members[me]||{name:nm,acts:{}};members[me].name=nm}
+    store.set('advent-me',me);store.set('advent-code',code);$('#nameBox').hidden=true;note('');
+    const j=pendingJoin;pendingJoin=null;await load();if(j&&members[me])savePart(me,j,{joined:true});render();
+  }catch(x){const m=String(x&&x.message);
+    err(m.includes('wrong code')?(sheetMode==='signin'?"That name and code don't match.":"That code doesn't match the one you chose before."):"Couldn't save. Check your connection and try again.")}
+  finally{$('#nmGo').disabled=false}});
 $('#nameCancel').addEventListener('click',()=>{$('#nameBox').hidden=true;pendingJoin=null});
 $('#pinCancel').addEventListener('click',()=>{$('#pinBox').hidden=true});
 $('#pinForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pinIn').value;
