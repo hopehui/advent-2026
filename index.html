@@ -5,99 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advent Together</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, quiet, communal; a church noticeboard made with care.
-   IDEA: an advent calendar of 24 doors per activity, opened one a day.
-   PICTURE: your door grid for each activity, with the group's dots beneath.
-   COLOUR and TYPE: advent plum ground band, rose candle for today, white page; Fraunces + Figtree.
-   LAYOUT: one calm column up to 760px; header band, activity cards stacked, admin tools at the end. */
+/* VOICE: calm, clean, quietly encouraging; a fitness-challenge app for an advent group.
+   IDEA: each activity is a challenge card with a 24-bar streak strip, one bar per day.
+   PICTURE: the streak strip and today's challenge row, big numbers underneath.
+   COLOUR and TYPE: warm off-white ground, white cards, ink black, honey-gold done bars; Inter Tight light display + Inter Tight text.
+   LAYOUT: one column up to 640px, big two-tone greeting, stacked cards, organiser tools at the end. */
 :root{color-scheme:light dark;
---bg:light-dark(#fbf8fb,#140d16);--card:light-dark(#ffffff,#1f1622);--ink:light-dark(#22142a,#f3eaf5);
---muted:light-dark(#6f5f76,#b7a6bd);--line:light-dark(#e6dbe8,#3a2b40);
---plum:#4b1d52;--plum-2:light-dark(#4b1d52,#8e4a99);--rose:#e0577e;--soft:light-dark(#f2e9f3,#2a1d2f)}
+--bg:light-dark(#f1f0ec,#111110);--card:light-dark(#ffffff,#1c1c1a);--ink:light-dark(#121212,#f2f1ec);
+--muted:light-dark(#8d8b85,#9a978f);--line:light-dark(#e7e5df,#2e2d2a);--off:light-dark(#d9d6ce,#3a3935);
+--gold:#e0a920;--soft:light-dark(#f4f3ef,#252522);--dark:light-dark(#121212,#f2f1ec);--on-dark:light-dark(#fff,#121212)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
-header{background:var(--plum);color:#fbeef6;padding:clamp(26px,5vw,52px) 0 clamp(22px,4vw,40px)}
-header h1{font-size:clamp(34px,7vw,50px)}
-#status{font-size:18px;margin:8px 0 0;color:#f6d3e2}
-#who{margin:14px 0 0;font-size:15px;color:#e8cfe0}
-#who button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:6px 2px;cursor:pointer}
-.candles{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
-.candles i{width:10px;height:22px;border-radius:3px;background:#7b4a83}
-.candles i.on{background:#f6d3e2}.candles i.now{background:var(--rose);box-shadow:0 -6px 10px -2px #ffb38a}
-main{padding:22px 0 60px}
-.note{background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 16px;color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.08;text-wrap:balance}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(32px,7vw,64px) 0 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hi{font-size:clamp(36px,9vw,48px);font-weight:300;color:var(--muted);line-height:1.05;margin:0}
+header h1{font-size:clamp(36px,9vw,48px);font-weight:400;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.card .pill{background:var(--soft)}
+header .pill{background:var(--card)}
+#who{margin:12px 0 0;font-size:14px;color:var(--muted)}
+#who button{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:6px 2px;cursor:pointer}
+main{padding:0 0 60px}
+.note{background:var(--card);border-radius:16px;padding:12px 16px;margin:0 0 12px}
 .note:empty{display:none}
-.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,26px);margin:0 0 20px}
-.act-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.act h2{font-size:clamp(24px,4.5vw,32px)}
-.desc{margin:6px 0 0;color:var(--muted)}
-.meta{margin:4px 0 0;font-size:15px;color:var(--muted)}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:600 16px Figtree,sans-serif;cursor:pointer;background:var(--plum-2);color:#fff}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.small{min-height:36px;padding:0 12px;font-size:14px}
-.btn:focus-visible,.door:focus-visible,.dot:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 6px}
-@media(max-width:420px){.doors{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.door{position:relative;aspect-ratio:1/1;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);
- font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;transition:transform .15s,background .15s}
-.door b{font:700 clamp(20px,4vw,26px)/1 Fraunces,serif}
-.door span{font-size:12px;color:var(--muted);margin-top:4px;text-align:center;line-height:1.15}
-.door.done{background:var(--plum-2);border-color:var(--plum-2);color:#fff}
-.door.done span{color:#f3d6e6}
-.door.done::after{content:"";position:absolute;top:6px;right:7px;width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
-.door.today{border:3px solid var(--rose)}
-.door:disabled{cursor:default;opacity:.45;border-style:dashed}
-.door:not(:disabled):active{transform:scale(.95)}
-.mine{margin:6px 0 0;font-weight:600}
-.board{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
-.board h3{font:600 15px Figtree,sans-serif;color:var(--muted);margin:0 0 8px}
-.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:6px 0}
-.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
-.dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
-.dot{aspect-ratio:1/1;border-radius:3px;background:var(--soft);border:0;padding:0;min-height:8px}
+.card,.act{background:var(--card);border-radius:22px;padding:18px;margin:0 0 12px}
+.act-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.act h2{font-size:20px;font-weight:500}
+.desc{margin:4px 0 0;color:var(--muted);font-size:15px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:500 15px "Inter Tight",sans-serif;cursor:pointer;background:var(--dark);color:var(--on-dark);white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.btn.done{background:var(--gold);color:#121212}
+.btn:focus-visible,.door:focus-visible,.dot:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin:16px -2px 4px}
+.door{height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.door::before{content:"";width:3px;height:26px;border-radius:2px;background:var(--off);transition:height .2s,background .2s}
+.door.done::before{background:var(--gold)}
+.door.today::before{height:36px;width:4px;background:var(--ink)}
+.door.today.done::before{background:var(--gold)}
+.door:disabled{cursor:default}.door:disabled::before{opacity:.45}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 4px}
+.todayrow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:16px;padding:12px 12px 12px 16px;margin-top:12px}
+.todayrow small{display:block;color:var(--muted);font-size:13px}
+.todayrow b{font-weight:500;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.stat{padding:2px 12px;border-left:1px solid var(--line)}.stat:first-child{border-left:0;padding-left:0}
+.stat small{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:clamp(26px,7vw,34px);font-weight:400;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b i{font-style:normal;font-size:14px;color:var(--muted);margin-left:2px}
+.board{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.board h3{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 4px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:4px 0}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
+.dot{height:24px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
+.dot::before{content:"";width:2px;height:14px;border-radius:2px;background:var(--off)}
+.dot.done::before{background:var(--gold)}.dot.today::before{height:20px;background:var(--ink)}.dot.today.done::before{background:var(--gold)}
+.dot.future::before{opacity:.45}
 button.dot{cursor:pointer}
-.dot.done{background:var(--plum-2)}.dot.today{box-shadow:inset 0 0 0 2px var(--rose)}
-.dot.future{opacity:.35}
-@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .dots{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto}.row .dots{grid-column:1/-1;grid-row:2}}
 .x{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:4px 6px}
 form.inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-input,select,textarea{font:16px Figtree,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+input,select{font:16px "Inter Tight",sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 form.inline input{flex:1 1 12em;width:auto}
-#admin{border-top:1px solid var(--line);padding-top:24px;margin-top:30px}
-#admin h2{font-size:26px;margin-bottom:6px}
-.field{display:block;margin:12px 0}.field span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+#admin{margin-top:28px}
+#admin>h2{font-size:26px;font-weight:400;margin-bottom:6px}
+.field{display:block;margin:12px 0}.field span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .alist{list-style:none;padding:0;margin:12px 0}
 .alist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.overlay{position:fixed;inset:0;background:rgb(20 8 24/.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+@media(min-width:600px){.overlay{align-items:center}}
 .overlay[hidden]{display:none}
-.sheet{background:var(--card);border-radius:18px;padding:24px;width:min(420px,100%)}
-.sheet h2{font-size:26px;margin-bottom:6px}
+.sheet{background:var(--card);border-radius:24px;padding:24px;width:min(440px,100%)}
+.sheet h2{font-size:24px;font-weight:400;margin-bottom:6px}
 .sheet p{margin:0 0 12px;color:var(--muted)}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .foot{text-align:center;font-size:14px;color:var(--muted);margin-top:30px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
-@media(prefers-reduced-motion:reduce){.door{transition:none}}
+@media(prefers-reduced-motion:reduce){.door::before{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Advent Together</h1>
-  <p id="status">1 to 24 December</p>
-  <div class="candles" id="candles" aria-hidden="true"></div>
+  <div class="top"><div><p class="hi" id="hi">Welcome to</p><h1 id="hname">Advent</h1></div><span class="pill" id="status">1–24 Dec</span></div>
   <p id="who"></p>
 </div></header>
 <main class="wrap">
   <p class="note" id="note">Loading the group's progress…</p>
   <div id="acts"></div>
-  <section id="admin" hidden>
+  <section id="admin" class="card" hidden>
     <h2>Set up this year's activities</h2>
     <p class="desc">Activities you add here belong to this December only; next year everyone joins afresh. Unlocked with your organiser PIN on this device. <button type="button" class="x" id="lock">Lock</button></p>
     <ul class="alist" id="alist"></ul>
@@ -134,7 +138,7 @@ form.inline input{flex:1 1 12em;width:auto}
     <h2>Organiser</h2>
     <p>Enter the organiser PIN to set up activities and tick on behalf of others.</p>
     <input id="pinIn" type="password" required autocomplete="off" placeholder="PIN">
-    <p id="pinErr" style="color:var(--rose);margin:8px 0 0" hidden>That PIN didn't work.</p>
+    <p id="pinErr" style="color:#c43d3d;margin:8px 0 0" hidden>That PIN didn't work.</p>
     <div class="actions"><button type="button" class="btn ghost" id="pinCancel">Cancel</button><button class="btn">Unlock</button></div>
   </form>
 </div>
@@ -172,39 +176,44 @@ function note(t){$('#note').textContent=t||''}
 
 function header(){
   const t=today(),el=$('#status');
-  if(t===0){const days=Math.ceil((new Date(YEAR,11,1)-new Date())/864e5);
-    const d1s=new Date(YEAR,11,1).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});el.textContent=days<=1?`Starts tomorrow, ${d1s}`:`Starts in ${days} days, on ${d1s}`}
-  else if(t<=DAYS)el.textContent=`Day ${t} of 24 · `+new Date(YEAR,11,t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  else el.textContent='Advent is complete. Happy Christmas!';
-  let c='';for(let n=1;n<=DAYS;n++)c+=`<i class="${n<t?'on':n===t?'now':''}"></i>`;$('#candles').innerHTML=c;
+  el.textContent=t===0?'Starts 1 Dec':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   const m=me&&members[me];
-  $('#who').innerHTML=m?`Taking part as <strong>${esc(m.name)}</strong> · <button id="rename">Change name</button>`:'';
+  $('#hi').textContent=m?'Welcome':'Welcome to';$('#hname').textContent=m?m.name:'Advent '+YEAR;
+  $('#who').innerHTML=m?`<button id="rename">Change name</button>`:'';
 }
 
+function streak(m,a,t){const e=entry(m,a);if(!e||!e.days||t<1)return 0;let n=Math.min(t,DAYS);if(e.days[n]!==true)n--;let s=0;while(n>=1&&e.days[n]===true){s++;n--}return s}
 function render(){
   header();
   const t=today(),list=[...acts].sort((a,b)=>(a.ord||0)-(b.ord||0));
   if(!list.length)$('#acts').innerHTML=`<p class="empty">No activities yet.${canEdit?' Add the first one below.':''}</p>`;
   else $('#acts').innerHTML=list.map(a=>{
+    const run=a.kind==='run',unit=esc(a.unit||'km');
     const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>y.c-x.c||String(x.m.name).localeCompare(String(y.m.name)));
-    const total=people.reduce((s,p)=>s+p.c,0);
-    const totalTxt=a.kind==='run'?`${fmt(people.reduce((s,p)=>s+p.k,0))} ${esc(a.unit||'km')} run together`:`${total} ${esc(a.noun||'days')} done together`;
-    const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined);
-    let doors='';
-    if(joined){for(let n=1;n<=DAYS;n++){const d=mine.days&&mine.days[n]===true;
-      doors+=`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}" ${n>t?'disabled':''} aria-pressed="${d}" aria-label="Day ${n}, ${esc(label(a,n))}${d?', done':''}"><b>${n}</b><span>${esc(label(a,n))}</span></button>`}}
-    const myC=joined?count(members[me],a):0;
+    const groupTotal=run?`${fmt(people.reduce((s,p)=>s+p.k,0))}<i>${unit}</i>`:`${people.reduce((s,p)=>s+p.c,0)}<i>${esc(a.noun||'days')}</i>`;
+    const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined),m=members[me];
+    const myC=joined?count(m,a):0,st=joined?streak(m,a,t):0;
+    let strip='';
+    if(joined)for(let n=1;n<=DAYS;n++){const d=mine.days&&mine.days[n]===true;
+      strip+=`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}" ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`}
+    const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
       for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
-        dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, day ${n}"></button>`:`<span class="${cls}"></span>`}
+        dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, ${n} December"></button>`:`<span class="${cls}"></span>`}
       return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${p.c}/24</span></div>`}).join('');
     return `<article class="act" data-a="${esc(a.id)}">
-      <div class="act-head"><div><h2>${esc(a.title)}</h2>${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
-      <p class="meta">${people.length} taking part · ${totalTxt}</p></div>
-      ${live?(joined?'<button class="btn ghost small leave">Leave</button>':'<button class="btn join">Join</button>'):''}</div>
-      ${joined?`<div class="doors">${doors}</div><p class="mine">You: ${myC} of 24${a.kind==='run'?` · ${fmt(kmDone(members[me],a))} of ${fmt(kmAll(a))} ${esc(a.unit||'km')}`:''}${t===0?' · days open from 1 December':''}</p>`:''}
+      <div class="act-head"><h2>${esc(a.title)}</h2>${joined?`<span class="pill">${st} day streak</span>`:`<span class="pill">${people.length} joined</span>`}</div>
+      ${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
+      ${joined?`<div class="strip">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>
+        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December</small><b>${esc(label(a,t))}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>`
+          :t===0?`<div class="todayrow"><div><small>Starts 1 December</small><b>${esc(label(a,1))}</b></div></div>`:''}
+        <div class="stats"><div class="stat"><small>Done</small><b>${myC}<i>/24</i></b></div>
+        <div class="stat"><small>${run?'Distance':'Streak'}</small><b>${run?`${fmt(kmDone(m,a))}<i>${unit}</i>`:`${st}<i>days</i>`}</b></div>
+        <div class="stat"><small>Group</small><b>${groupTotal}</b></div></div>`
+      :`<div class="todayrow"><div><small>Daily challenge</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
       <div class="board"><h3>The group</h3>${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
-      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}</div>
+      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}
+      ${joined&&live?'<p style="margin:10px 0 0;text-align:right"><button class="x leave">Leave this activity</button></p>':''}</div>
     </article>`}).join('');
   $('#admin').hidden=!canEdit;
   if(canEdit)$('#alist').innerHTML=list.map(a=>`<li><span>${esc(a.title)}</span><span><button class="btn ghost small" data-edit="${esc(a.id)}">Edit</button> <button class="btn ghost small" data-del="${esc(a.id)}">${delArm===a.id?'Tap again to delete':'Delete'}</button></span></li>`).join('')||'<li class="desc">None yet.</li>';
@@ -245,6 +254,7 @@ document.addEventListener('click',async e=>{
   if(b.classList.contains('join')){if(!me||!members[me])return askName(aid);return savePart(me,aid,{joined:true})}
   if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
   if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
+  if(b.dataset.today)return toggle(me,aid,b.dataset.today);
   if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
   if(b.dataset.rm)return savePart(b.dataset.rm,aid,{joined:false});
   if(b.dataset.edit){const a=acts.find(x=>x.id===b.dataset.edit);if(!a)return;editing=a.id;
