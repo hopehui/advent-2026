@@ -55,9 +55,16 @@ main{padding:0 0 60px}
 .door.today::before{height:calc(var(--h,26px) + 10px);width:4px;background:var(--ink)}
 .strip.chart .door{height:64px;align-items:flex-end}.strip.chart .door.today::before{height:var(--h)}
 span.door{cursor:default}
-.plan{margin-top:12px}.plan summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display:flex;align-items:center}
-.plangrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px}
-.pd{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--muted)}.pd b{display:block;font-size:17px;font-weight:500;color:var(--ink)}
+.plan{margin-top:12px}.plan summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px 0 16px;border:1px solid var(--line);border-radius:16px;font-size:15px;font-weight:500}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary small{color:var(--muted);font-weight:400;font-size:14px}
+.plan summary .chev{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.plan summary .chev::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.plan[open] summary .chev::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.plan .chev .o{display:none}.plan[open] .chev .o{display:inline}.plan[open] .chev .c{display:none}
+.plangrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.pw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
+.pd{background:var(--soft);border-radius:10px;padding:6px 4px 7px;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}.pd b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:500;color:var(--ink);margin-top:3px;white-space:nowrap}
 .pd.done{background:var(--gold);color:#3a2a00}.pd.done b{color:#121212}.pd.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .door.today.done::before{background:var(--gold)}
 .door:disabled{cursor:default}.door:disabled::before{opacity:.45}
@@ -102,7 +109,7 @@ form.inline input{flex:1 1 12em;width:auto}
 .foot{text-align:center;font-size:14px;color:var(--muted);margin-top:30px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
-@media(prefers-reduced-motion:reduce){.door::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.door::before,.plan summary .chev::after{transition:none}}
 </style>
 </head>
 <body>
@@ -213,8 +220,9 @@ function render(){
     for(let n=1;n<=DAYS;n++){const d=joined&&mine.days&&mine.days[n]===true;
       strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
         :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
-    const plan=run?`<details class="plan"><summary>Day-by-day distances · ${fmt(kmAll(a))} ${unit} in total</summary><div class="plangrid">${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
-      return `<div class="pd${d?' done':''}${n===t?' today':''}">${new Date(YEAR,11,n).toLocaleDateString('en-GB',{weekday:'short'})} ${n}<b>${fmt(distAt(a,n))} ${unit}</b></div>`}).join('')}</div></details>`:'';
+    const off=(new Date(YEAR,11,1).getDay()+6)%7;
+    const plan=run?`<details class="plan"><summary><span>Day-by-day distances <small>· ${fmt(kmAll(a))} ${unit}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
+      return `<div class="pd${d?' done':''}${n===t?' today':''}"${n===1&&off?` style="grid-column-start:${off+1}"`:''}>${n}<b>${fmt(distAt(a,n))}<i style="font-style:normal;font-size:10px;color:var(--muted);margin-left:1px">${unit}</i></b></div>`}).join('')}</div></details>`:'';
     const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
       for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
