@@ -50,9 +50,15 @@ main{padding:0 0 60px}
 .btn:focus-visible,.door:focus-visible,.dot:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin:16px -2px 4px}
 .door{height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.door::before{content:"";width:3px;height:26px;border-radius:2px;background:var(--off);transition:height .2s,background .2s}
+.door::before{content:"";width:3px;height:var(--h,26px);border-radius:2px;background:var(--off);transition:height .2s,background .2s}
 .door.done::before{background:var(--gold)}
-.door.today::before{height:36px;width:4px;background:var(--ink)}
+.door.today::before{height:calc(var(--h,26px) + 10px);width:4px;background:var(--ink)}
+.strip.chart .door{height:64px;align-items:flex-end}.strip.chart .door.today::before{height:var(--h)}
+span.door{cursor:default}
+.plan{margin-top:12px}.plan summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.plangrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px}
+.pd{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--muted)}.pd b{display:block;font-size:17px;font-weight:500;color:var(--ink)}
+.pd.done{background:var(--gold);color:#3a2a00}.pd.done b{color:#121212}.pd.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .door.today.done::before{background:var(--gold)}
 .door:disabled{cursor:default}.door:disabled::before{opacity:.45}
 .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 4px}
@@ -202,9 +208,13 @@ function render(){
     const groupTotal=run?`${fmt(people.reduce((s,p)=>s+p.k,0))}<i>${unit}</i>`:`${people.reduce((s,p)=>s+p.c,0)}<i>${esc(a.noun||'days')}</i>`;
     const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined),m=members[me];
     const myC=joined?count(m,a):0,st=joined?streak(m,a,t):0;
-    let strip='';
-    if(joined)for(let n=1;n<=DAYS;n++){const d=mine.days&&mine.days[n]===true;
-      strip+=`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}" ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`}
+    let strip='';const mx=run?Math.max(...Array.from({length:DAYS},(_,i)=>distAt(a,i+1)),1):1;
+    const hv=n=>run?` style="--h:${Math.round(10+44*distAt(a,n)/mx)}px"`:'';
+    for(let n=1;n<=DAYS;n++){const d=joined&&mine.days&&mine.days[n]===true;
+      strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
+        :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
+    const plan=run?`<details class="plan"><summary>Day-by-day distances · ${fmt(kmAll(a))} ${unit} in total</summary><div class="plangrid">${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true;
+      return `<div class="pd${d?' done':''}${n===t?' today':''}">${new Date(YEAR,11,n).toLocaleDateString('en-GB',{weekday:'short'})} ${n}<b>${fmt(distAt(a,n))} ${unit}</b></div>`}).join('')}</div></details>`:'';
     const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
       for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
@@ -213,7 +223,8 @@ function render(){
     return `<article class="act" data-a="${esc(a.id)}">
       <div class="act-head"><h2>${esc(a.title)}</h2>${joined?`<span class="pill">${run?`${fmt(kmDone(m,a))} ${unit} done`:`${st} day streak`}</span>`:`<span class="pill">${people.length} joined</span>`}</div>
       ${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
-      ${joined?`<div class="strip">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>
+      ${joined||run?`<div class="strip${run?' chart':''}">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>`:''}${plan}
+      ${joined?`
         ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December${run?' · optional':''}</small><b>${esc(label(a,t))}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>`
           :t===0?`<div class="todayrow"><div><small>Starts 1 December</small><b>${esc(label(a,1))}</b></div></div>`:''}
         <div class="stats"><div class="stat"><small>${run?'Runs':'Done'}</small><b>${myC}<i>${run?(myC===1?'run':'runs'):'/24'}</i></b></div>
