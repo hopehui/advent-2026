@@ -65,7 +65,7 @@ span.door{cursor:default}
 .plangrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
 .pw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
 .pd{background:var(--soft);border-radius:10px;padding:6px 4px 7px;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}.pd b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:500;color:var(--ink);margin-top:3px;white-space:nowrap}
-.pd.done{background:var(--gold);color:#3a2a00}.pd.done b{color:#121212}.pd.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.pd.today{box-shadow:inset 0 0 0 2px var(--ink)}.pd.done,.pd.today.done{box-shadow:inset 0 0 0 2px var(--gold)}
 .door.today.done::before{background:var(--gold)}
 .door:disabled{cursor:default}.door:disabled::before{opacity:.45}
 .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 4px}
