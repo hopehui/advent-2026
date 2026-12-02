@@ -148,7 +148,7 @@ html.land.fade{--veil:var(--bg)}
 /* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
 @media not all and (display-mode:standalone){html.land{background-color:#232b19}html.land #landing::before{content:"";position:fixed;top:0;left:0;right:0;height:16vh;background:linear-gradient(#433422,rgb(67 52 34/.6) 40%,rgb(67 52 34/0))}}
 /* The home screen app reports a short viewport, so size the picture from the real screen height. */
-@media(display-mode:standalone){html.land{height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
+@media(display-mode:standalone){html.land{background-color:#232b19;height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
 html.land body>*:not(#landing){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing){opacity:0}
 #landing{display:none;position:fixed;inset:0;z-index:20;color:#fff;text-align:center;transition:opacity .45s}
@@ -162,7 +162,7 @@ html.land #landing{display:block}.land-box{position:fixed;inset:0;display:flex;a
 </style>
 </head>
 <body>
-<div id="landing" aria-hidden="true">
+<div id="landing" aria-hidden="true"><div id="dbg" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);font:11px/1.4 ui-monospace,monospace;color:#fff;opacity:.85;z-index:30;text-align:center;white-space:pre"></div><div id="probe" style="position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
   <div class="land-box"><div class="land-in">
     <h1>Advent <span id="landYear"></span></h1>
     <span class="pill" id="landDay"></span>
@@ -446,6 +446,8 @@ if(!live){note('Preview: this copy is not connected to a database yet.');
     let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>{document.documentElement.classList.remove('land','fade');document.querySelector('meta[name=theme-color]').content='#16202b';L.classList.remove('out')},450)};
     L.addEventListener('click',hide);setTimeout(hide,2200)}}
 render();load();
+setTimeout(()=>{try{const pr=$('#probe'),cs=getComputedStyle(pr),vv=window.visualViewport,m=n=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;height:'+n;document.body.appendChild(e);const h=e.getBoundingClientRect().height;e.remove();return Math.round(h)};
+$('#dbg').textContent=`screen ${screen.width}x${screen.height}  inner ${innerWidth}x${innerHeight}\nvv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' top '+Math.round(vv.offsetTop):'-'}  html ${document.documentElement.clientHeight}\nsafe top ${cs.paddingTop} bottom ${cs.paddingBottom}\nvh ${m('100vh')} svh ${m('100svh')} lvh ${m('100lvh')} dvh ${m('100dvh')}\nstandalone ${matchMedia('(display-mode:standalone)').matches} ${navigator.standalone}`}catch(e){$('#dbg').textContent=String(e)}},300);
 setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 }
