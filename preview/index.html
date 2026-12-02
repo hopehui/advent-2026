@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#16202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>document.documentElement.classList.add('land')</script>
+<script>document.documentElement.classList.add('land');try{document.documentElement.style.setProperty('--sh',Math.max(screen.width,screen.height)+'px');document.querySelector('meta[name=theme-color]').content='#433422'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +144,10 @@ html.land{height:100%;background-color:#14202a;transition:--veil .45s;
  background-position:center;background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
  background-blend-mode:normal,overlay,normal,normal,normal,normal,normal,normal}
 html.land.fade{--veil:var(--bg)}
+/* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
+@media not all and (display-mode:standalone){html.land{background-color:#433422}html.land #landing::before{content:"";position:fixed;top:0;left:0;right:0;height:16vh;background:linear-gradient(#433422,rgb(67 52 34/.6) 40%,rgb(67 52 34/0))}}
+/* The home screen app reports a short viewport, so size the picture from the real screen height. */
+@media(display-mode:standalone){html.land{height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
 html.land body>*:not(#landing){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing){opacity:0}
 #landing{display:none;position:fixed;inset:0;z-index:20;color:#fff;text-align:center;transition:opacity .45s}
@@ -438,7 +442,7 @@ if(!live){note('Preview: this copy is not connected to a database yet.');
 {const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   if(document.documentElement.classList.contains('land')){
     const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
-    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>{document.documentElement.classList.remove('land','fade');L.classList.remove('out')},450)};
+    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>{document.documentElement.classList.remove('land','fade');document.querySelector('meta[name=theme-color]').content='#16202b';L.classList.remove('out')},450)};
     L.addEventListener('click',hide);setTimeout(hide,2200)}}
 render();load();
 setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
