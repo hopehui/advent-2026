@@ -71,6 +71,7 @@ span.door{cursor:default}
 .pd b .u{font-style:normal;font-size:10px;color:var(--muted);margin-left:1px;font-weight:400}.plangrid.run .pd{font-size:15px;font-weight:500;color:var(--ink)}.plangrid.run .pd b,.plangrid.run .pd b .u{font-size:11px;margin-top:3px}.plangrid.run .pd b .u{margin:0 0 0 1px}
 .gfoot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 2px;font-size:13px;color:var(--muted)}.gfoot b{color:var(--ink);font-weight:500;font-size:15px}
 .alt{display:block;margin:8px 4px 0;font:14px "Inter Tight",sans-serif;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#kmIn:focus-visible{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .todayrow b .gd{display:inline;font-size:13px;font-weight:400;color:var(--muted)}
 button.pd{cursor:pointer;-webkit-appearance:none;appearance:none;color:inherit}.pd b:only-child{margin-top:0;font-size:16px}button.pd:active{transform:scale(.95)}.pd.future{opacity:.5}
 .plan[open] summary .chev::after{transform:rotate(-135deg) translate(-2px,-1px)}
@@ -194,10 +195,10 @@ html.land #landing{display:flex}html.land body{overflow:hidden}
 <div class="overlay" id="kmBox" hidden>
   <form class="sheet" id="kmForm">
     <h2 id="kmTitle" style="margin-bottom:18px">Your run</h2>
-    <div style="display:flex;gap:8px;align-items:center"><input id="kmIn" inputmode="decimal" autocomplete="off" placeholder="Distance" aria-label="Distance you ran" style="flex:1"><span id="kmUnit" style="color:var(--muted)">km</span></div>
+    <div style="position:relative"><input id="kmIn" inputmode="decimal" autocomplete="off" placeholder="Distance" aria-label="Distance you ran" style="padding-right:48px"><span id="kmUnit" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none">km</span></div>
     <p id="kmErr" style="color:#c43d3d;margin:8px 0 0" hidden>Enter a distance with up to one decimal place, like 3 or 2.5.</p>
     <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn ghost" id="kmCancel" style="flex:1">Cancel</button><button class="btn" style="flex:1">Save</button></div>
-    <p style="margin:14px 0 0;text-align:center"><button type="button" class="alt" id="kmRm" style="margin:0 auto">Remove this run</button></p>
+    <p id="kmRmRow" style="margin:14px 0 0;text-align:center"><button type="button" class="alt" id="kmRm" style="margin:0 auto">Remove this run</button></p>
   </form>
 </div>
 <div class="overlay" id="pinBox" hidden>
@@ -341,7 +342,7 @@ function openSheet(mode,join){sheetMode=mode;if(join!==undefined)pendingJoin=joi
 let kmAt=null;
 function openKm(aid,n){const a=acts.find(x=>x.id===aid);if(!a)return;n=+n;kmAt={aid,n};const e=entry(members[me],a),done=e&&e.days&&isDone(e.days[n]),g=distAt(a,n),u=a.unit||'km';
   $('#kmTitle').textContent=`${n} December`;$('#kmUnit').textContent=u;
-  $('#kmIn').value=done?fmt(ranAt(a,e.days,n)):'';$('#kmErr').hidden=true;$('#kmRm').hidden=!done;$('#kmBox').hidden=false;$('#kmIn').focus()}
+  $('#kmIn').value=done?fmt(ranAt(a,e.days,n)):'';$('#kmErr').hidden=true;$('#kmRmRow').hidden=!done;$('#kmBox').hidden=false;$('#kmIn').focus()}
 function askName(join){openSheet(me&&members[me]?(code?'rename':'setcode'):'new',join)}
 function adminFail(e){if(String(e&&e.message).includes('wrong pin')){pin=null;canEdit=false;store.set('advent-pin',null);note('Your organiser PIN no longer works. Unlock again from the bottom of the page.')}else note("That change didn't save. Check your connection and try again.");render()}
 
