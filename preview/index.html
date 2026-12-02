@@ -8,6 +8,7 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="../header.jpg" as="image">
 <meta name="apple-mobile-web-app-title" content="Splash test">
 <meta name="theme-color" content="#16202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -139,15 +140,15 @@ html.land{height:100%;background-color:#14202a;transition:--veil .45s;
   radial-gradient(34% 55% at 66% 32%,rgb(179 36 44/.45) 0,transparent 70%),
   radial-gradient(28% 50% at 80% 86%,rgb(242 196 92/.45) 0,transparent 75%),
   radial-gradient(45% 55% at 20% 74%,rgb(31 90 58/.45) 0,transparent 72%),
-  linear-gradient(160deg,rgb(18 53 36/.45),rgb(11 31 21/.45)),url(../header.jpg);
- background-size:100% 200vh,160px 160px,100% 200vh,100% 120vh,100% 120vh,100% 120vh,100% 200vh,auto 120vh;
- background-position:center;background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
- background-blend-mode:normal,overlay,normal,normal,normal,normal,normal,normal}
+  linear-gradient(160deg,rgb(18 53 36/.45),rgb(11 31 21/.45)),url(../header.jpg),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAYADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDy+Oe7iRLvEXLnbJJGpzjnuPetXR7Sa5kkuXhkuTgNIisYvLBPPseKy4Y0aw8xmy0WSqvyoz7f/Wp0d3e2Mxi8xZvOVVcZDZXqFzWTfYcYtmpe+fHcl7GeSK3ZWXITGVPUe/1PJppSOLThI915R3Hb5ikGQHqBgZ7VbsL+3is/s1yXZ48vIWTIj54X1NQajbWlzOixtIzohOFbg554Pt3Fcl5c1nsejFUnC32n3JLSwhvSU03U1/exHzBLwqgYbb06j0qSZZptNbbfGKG0bdGzOMo5xnO0bhn1PXtUdkINLszcypcCGRwC23+Ie46d6q3DwXE86T3qJHOPMZ9pzgEHkDufStNXr0OOcVGVilqUlwscMMy22XxIs8R/1it6+2QfpXpNh4M8MR2MInL3EpQF3Sb5cn028YrzTU4dME4OkPNNbtzidNpB7jrz9arRw3SIFSQqPQHFTVpurFJS5S4T9m3pe5p39/byRiC4XzSgIjCRiMoM9Dn8eO1JY2s0qS3SKkNrCMhm+YqOwz3NFFaVNIozpSad0Q6jBLbwQzibzFuV3A4wT3I/CoINtxGipvRt+JG3fLz0wPWiitFsZMs6kHaMJDjbZr+8CtkjnGT+PUdqpwyW9ze2yXEZMKYVwjbSwJ655x1ooppaAdo3hyCXQ4nttiywrzH/ABH1JPeudceUxRxyOtFFebQnLmkmdlWK5Uz/2Q==);
+ background-size:100% 200vh,160px 160px,100% 200vh,100% 120vh,100% 120vh,100% 120vh,100% 200vh,auto 120vh,auto 120vh;
+ background-position:center;background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+ background-blend-mode:normal,overlay,normal,normal,normal,normal,normal,normal,normal}
 html.land.fade{--veil:var(--bg)}
 /* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
 @media not all and (display-mode:standalone){html.land{background-color:#433422}html.land #landing::before{content:"";position:fixed;top:0;left:0;right:0;height:16vh;background:linear-gradient(#433422,rgb(67 52 34/.6) 40%,rgb(67 52 34/0))}}
 /* The home screen app reports a short viewport, so size the picture from the real screen height. */
-@media(display-mode:standalone){html.land{height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2)}}
+@media(display-mode:standalone){html.land{height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
 html.land body>*:not(#landing){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing){opacity:0}
 #landing{display:none;position:fixed;inset:0;z-index:20;color:#fff;text-align:center;transition:opacity .45s}
