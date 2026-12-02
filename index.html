@@ -434,7 +434,7 @@ $('#aform').addEventListener('submit',e=>{e.preventDefault();
   acts=acts.filter(x=>x.id!==a.id).concat([a]);render();rpc('admin_save_activity',{pin,a}).then(load,adminFail);resetForm()});
 
 if(!live){note('Preview: this copy is not connected to a database yet.');
-  acts=[{id:'luke_2026',title:'Read Luke',descr:'One chapter of Luke a day, finishing the book on Christmas Eve.',kind:'tick',pattern:'Luke {n}',noun:'chapters',ord:1},{id:'run_2026',title:'Daily run',descr:'100 km over advent, with longer runs on Sundays.',kind:'run',distance:2,distances:[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7],unit:'km',ord:2}];}
+  acts=[{id:'luke_2026',title:'Read Luke',descr:'One chapter of Luke a day, finishing the book on Christmas Eve.',kind:'tick',pattern:'Luke {n}',noun:'chapters',ord:1},{id:'run_2026',title:'Daily run',descr:'Run when you can, as far as you like. The daily guides add up to 100 km over advent.',kind:'run',distance:2,distances:[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7],unit:'km',ord:2}];}
 {const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   if(document.documentElement.classList.contains('land')){
     const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());

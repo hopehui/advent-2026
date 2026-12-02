@@ -230,6 +230,6 @@ grant execute on function admin_delete_person(text, text) to anon;
 -- ============================================================
 insert into activities(id, title, descr, kind, pattern, noun, distance, unit, ord, distances, year) values
   ('luke_2026', 'Read Luke', 'One chapter of Luke a day, finishing the book on Christmas Eve.', 'tick', 'Luke {n}', 'chapters', null, null, 1, null, 2026),
-  ('run_2026', 'Daily run', '100 km over advent, with longer runs on Sundays.', 'run', null, null, 2, 'km', 2,
+  ('run_2026', 'Daily run', 'Run when you can, as far as you like. The daily guides add up to 100 km over advent.', 'run', null, null, 2, 'km', 2,
    '[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7]'::jsonb, 2026)
 on conflict (id) do nothing;
