@@ -67,6 +67,12 @@ span.door{cursor:default}
 .plan summary .chev{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
 .plan summary .chev::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.pd.ghost b{color:var(--muted);font-weight:400}
+.pd b .u{font-style:normal;font-size:10px;color:var(--muted);margin-left:1px;font-weight:400}.plangrid.run .pd{font-size:15px;font-weight:500;color:var(--ink)}.plangrid.run .pd b,.plangrid.run .pd b .u{font-size:11px;margin-top:3px}.plangrid.run .pd b .u{margin:0 0 0 1px}
+.gfoot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 2px;font-size:13px;color:var(--muted)}.gfoot b{color:var(--ink);font-weight:500;font-size:15px}
+.alt{display:block;margin:8px 4px 0;font:14px "Inter Tight",sans-serif;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#kmIn:focus-visible{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.todayrow b .gd{display:inline;font-size:13px;font-weight:400;color:var(--muted)}
 button.pd{cursor:pointer;-webkit-appearance:none;appearance:none;color:inherit}.pd b:only-child{margin-top:0;font-size:16px}button.pd:active{transform:scale(.95)}.pd.future{opacity:.5}
 .plan[open] summary .chev::after{transform:rotate(-135deg) translate(-2px,-1px)}
 .plan .chev .o{display:none}.plan[open] .chev .o{display:inline}.plan[open] .chev .c{display:none}
@@ -186,6 +192,15 @@ html.land #landing{display:flex}html.land body{overflow:hidden}
     <div class="actions"><button type="button" class="btn ghost" id="nameCancel">Cancel</button><button class="btn" id="nmGo">Save</button></div>
   </form>
 </div>
+<div class="overlay" id="kmBox" hidden>
+  <form class="sheet" id="kmForm">
+    <h2 id="kmTitle" style="margin-bottom:18px">Your run</h2>
+    <div style="position:relative"><input id="kmIn" inputmode="decimal" autocomplete="off" placeholder="Distance" aria-label="Distance you ran" style="padding-right:48px"><span id="kmUnit" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none">km</span></div>
+    <p id="kmErr" style="color:#c43d3d;margin:8px 0 0" hidden>Enter a distance with up to one decimal place, like 3 or 2.5.</p>
+    <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn ghost" id="kmCancel" style="flex:1">Cancel</button><button class="btn" style="flex:1">Save</button></div>
+    <p id="kmRmRow" style="margin:14px 0 0;text-align:center"><button type="button" class="alt" id="kmRm" style="margin:0 auto">Remove this run</button></p>
+  </form>
+</div>
 <div class="overlay" id="pinBox" hidden>
   <form class="sheet" id="pinForm">
     <h2>Organiser</h2>
@@ -221,10 +236,13 @@ function today(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
   if(y<YEAR||(y===YEAR&&m<11))return 0; if(y>YEAR)return 25; return Math.min(d.getDate(),25)}
 function label(a,n){return a.kind==='run'?`${fmt(distAt(a,n))} ${a.unit||'km'}`:String(a.pattern||'Day {n}').replace('{n}',n)}
 function distAt(a,n){const d=Array.isArray(a.distances)?a.distances[n-1]:null;return d!=null&&d!==''?+d:(+a.distance||0)}
-function kmDone(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let k=0;for(let n=1;n<=DAYS;n++)if(e.days[n]===true)k+=distAt(a,n);return k}
+/* A day is true (ran the guide) or a number (km actually run). */
+function isDone(v){return v===true||(typeof v==='number'&&v>0)}
+function ranAt(a,days,n){const v=days&&days[n];return v===true?distAt(a,n):typeof v==='number'?v:0}
+function kmDone(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let k=0;for(let n=1;n<=DAYS;n++)k+=ranAt(a,e.days,n);return k}
 function kmAll(a){let k=0;for(let n=1;n<=DAYS;n++)k+=distAt(a,n);return k}
 function entry(m,a){return m&&m.acts&&m.acts[a.id]||null}
-function count(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let c=0;for(let n=1;n<=DAYS;n++)if(e.days[n]===true)c++;return c}
+function count(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let c=0;for(let n=1;n<=DAYS;n++)if(isDone(e.days[n]))c++;return c}
 function fmt(x){return Math.round(x*10)/10}
 function note(t){$('#note').textContent=t||''}
 
@@ -238,7 +256,7 @@ function header(){
   $('#iam').textContent=m&&code?'Signed in as '+m.name:'Sign in';
 }
 
-function streak(m,a,t){const e=entry(m,a);if(!e||!e.days||t<1)return 0;let n=Math.min(t,DAYS);if(e.days[n]!==true)n--;let s=0;while(n>=1&&e.days[n]===true){s++;n--}return s}
+function streak(m,a,t){const e=entry(m,a);if(!e||!e.days||t<1)return 0;let n=Math.min(t,DAYS);if(!isDone(e.days[n]))n--;let s=0;while(n>=1&&isDone(e.days[n])){s++;n--}return s}
 function render(){
   header();
   const t=today(),list=[...acts].sort((a,b)=>(a.ord||0)-(b.ord||0));
@@ -254,17 +272,19 @@ function render(){
     const myC=joined?count(m,a):0,st=joined?streak(m,a,t):0;
     let strip='';const mx=run?Math.max(...Array.from({length:DAYS},(_,i)=>distAt(a,i+1)),1):1;
     const hv=n=>run?` style="--h:${Math.round(10+44*distAt(a,n)/mx)}px"`:'';
-    for(let n=1;n<=DAYS;n++){const d=joined&&mine.days&&mine.days[n]===true;
+    for(let n=1;n<=DAYS;n++){const d=joined&&mine.days&&isDone(mine.days[n]);
       strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
         :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
     const off=(new Date(YEAR,11,1).getDay()+6)%7;
-    const plan=`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>Challenge overview${run?` <small>· ${fmt(kmAll(a))} ${unit}</small>`:''}</span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary>${joined?'<p class="hint">Tap a day to tick or untick it. Future days open on the day.</p>':''}<div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&mine.days[n]===true,can=joined&&n<=t,st=n===1&&off?` style="grid-column-start:${off+1}"`:'';
-      const inner=run?`${n}<b>${fmt(distAt(a,n))}<i style="font-style:normal;font-size:10px;color:var(--muted);margin-left:1px">${unit}</i></b>`:`<b>${n}</b>`;
-      return can?`<button class="pd${d?' done':''}${n===t?' today':''}" data-d="${n}"${st} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}">${inner}</button>`
-        :`<div class="pd${n>t?' future':''}${n===t?' today':''}"${st}>${inner}</div>`}).join('')}</div></details>`;
-    const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&mine.days[t]===true;
+    const plan=`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>Challenge overview</span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary>${joined?`<p class="hint">${run?'Tap a day to log the guide, or tap a logged day to change it.':'Tap a day to tick or untick it. Future days open on the day.'}</p>`:''}<div class="plangrid${run?' run':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&isDone(mine.days[n]),can=joined&&n<=t,st=n===1&&off?` style="grid-column-start:${off+1}"`:'';
+      const kv=fmt(d?ranAt(a,mine.days,n):distAt(a,n));const inner=run?`${n}<b>${kv}<i class="u">${unit}</i></b>`:`<b>${n}</b>`;
+      const gh=run&&joined&&!d?' ghost':'';
+      return can?`<button class="pd${d?' done':''}${gh}${n===t?' today':''}" data-d="${n}"${st} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}">${inner}</button>`
+        :`<div class="pd${gh}${n>t?' future':''}${n===t?' today':''}"${st}>${inner}</div>`}).join('')}</div>${run?`<div class="gfoot"><span>${joined?`You've run <b>${fmt(kmDone(m,a))} ${unit}</b>`:''}</span><span>Guide: ${fmt(kmAll(a))} ${unit} over advent</span></div>`:''}</details>`;
+    const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&isDone(mine.days[t]);
+    const ranT=doneToday?ranAt(a,mine.days,t):0,todayLbl=run&&doneToday&&ranT!==distAt(a,t)?`${fmt(ranT)} ${unit} <small class="gd">· guide ${fmt(distAt(a,t))}</small>`:esc(label(a,t));
     const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
-      for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&p.m.acts[a.id].days[n]===true,cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
+      for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&isDone(p.m.acts[a.id].days[n]),cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
         dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, ${n} December"></button>`:`<span class="${cls}"></span>`}
       return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button> <button class="x" data-reset="${esc(p.id)}" style="font-size:13px">reset code</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${run?`${fmt(p.k)} ${unit}`:`${p.c}/24`}</span></div>`}).join('');
     return `<article class="act" data-a="${esc(a.id)}">
@@ -272,13 +292,13 @@ function render(){
       ${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
       ${joined||run?`<div class="strip${run?' chart':''}">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>`:''}${plan}
       ${joined?`
-        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December${run?' · optional':''}</small><b>${esc(label(a,t))}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>`
+        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December${run?' · optional':''}</small><b>${todayLbl}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>${run&&joined?`<button type="button" class="alt" data-km="${t}">Ran a different distance?</button>`:''}`
           :t===0?`<div class="todayrow"><div><small>Starts 1 December</small><b>${esc(label(a,1))}</b></div></div>`:''}
         <div class="stats"><div class="stat"><small>${run?'Runs':'Done'}</small><b>${myC}<i>${run?(myC===1?'run':'runs'):'/24'}</i></b></div>
         <div class="stat"><small>${run?'Distance':'Streak'}</small><b>${run?`${fmt(kmDone(m,a))}<i>${unit}</i>`:`${st}<i>days</i>`}</b></div>
         <div class="stat"><small>Group</small><b>${groupTotal}</b></div></div>`
       :`<div class="todayrow"><div><small>${run?'Pick the days you want':'Daily challenge'}</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
-      <div class="board"><details class="plan grp" data-plan="g_${esc(a.id)}"${openPlans.has('g_'+a.id)?' open':''}><summary><span>Group <small>· ${people.length} ${people.length===1?'person':'people'}${people.length&&t>=1&&t<=DAYS?` · ${people.filter(p=>p.m.acts[a.id].days&&p.m.acts[a.id].days[t]===true).length} ${run?'ran':'done'} today`:''}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="grpbody">${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
+      <div class="board"><details class="plan grp" data-plan="g_${esc(a.id)}"${openPlans.has('g_'+a.id)?' open':''}><summary><span>Group <small>· ${people.length} ${people.length===1?'person':'people'}${people.length&&t>=1&&t<=DAYS?` · ${people.filter(p=>p.m.acts[a.id].days&&isDone(p.m.acts[a.id].days[t])).length} ${run?'ran':'done'} today`:''}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="grpbody">${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
       ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}</div></details>
       ${joined&&live?'<p style="margin:10px 0 0;text-align:right"><button class="x leave">Leave this activity</button></p>':''}</div>
     </article>`}).join('');
@@ -306,7 +326,7 @@ function savePart(id,aid,patch){const m=members[id];if(!m)return;
   if(!self&&!canEdit)return;
   const e=m.acts[aid]=Object.assign({joined:true,days:{}},m.acts[aid],patch);render();
   return queue(id,()=>self?rpc('save_days',{pid:id,pcode:code,aid,pjoined:e.joined,pdays:e.days}):rpc('admin_save_days',{pin,pid:id,aid,pjoined:e.joined,pdays:e.days}))}
-function toggle(id,aid,n){const e=entry(members[id],{id:aid});const days=Object.assign({},e&&e.days);if(days[n]===true)delete days[n];else days[n]=true;savePart(id,aid,{days})}
+function toggle(id,aid,n){const e=entry(members[id],{id:aid});const days=Object.assign({},e&&e.days);if(isDone(days[n]))delete days[n];else days[n]=true;savePart(id,aid,{days})}
 
 const SHEETS={
   new:['Join in','Your name shows on the group board. Choose a 4-digit code so you can sign in on your other devices and only you can tick your days.','Choose a 4-digit code','Joined before? Sign in with your name and code','Join'],
@@ -319,6 +339,10 @@ function openSheet(mode,join){sheetMode=mode;if(join!==undefined)pendingJoin=joi
   $('#nameIn').value=(mode!=='signin'&&me&&members[me]&&members[me].name)||'';
   $('#nameWrap').hidden=mode==='setcode';
   $('#nameBox').hidden=false;(mode==='setcode'?$('#codeIn'):$('#nameIn')).focus()}
+let kmAt=null;
+function openKm(aid,n){const a=acts.find(x=>x.id===aid);if(!a)return;n=+n;kmAt={aid,n};const e=entry(members[me],a),done=e&&e.days&&isDone(e.days[n]),g=distAt(a,n),u=a.unit||'km';
+  $('#kmTitle').textContent=`${n} December`;$('#kmUnit').textContent=u;
+  $('#kmIn').value=done?fmt(ranAt(a,e.days,n)):'';$('#kmErr').hidden=true;$('#kmRmRow').hidden=!done;$('#kmBox').hidden=false;$('#kmIn').focus()}
 function askName(join){openSheet(me&&members[me]?(code?'rename':'setcode'):'new',join)}
 function adminFail(e){if(String(e&&e.message).includes('wrong pin')){pin=null;canEdit=false;store.set('advent-pin',null);note('Your organiser PIN no longer works. Unlock again from the bottom of the page.')}else note("That change didn't save. Check your connection and try again.");render()}
 
@@ -336,7 +360,9 @@ document.addEventListener('click',async e=>{
   if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
   if(b.dataset.tab){curTab=b.dataset.tab;store.set('advent-tab',curTab);render();return}
   if(b.dataset.today)return toggle(me,aid,b.dataset.today);
-  if(b.classList.contains('pd'))return toggle(me,aid,b.dataset.d);
+  if(b.dataset.km)return openKm(aid,b.dataset.km);
+  if(b.classList.contains('pd')){const ac=acts.find(x=>x.id===aid),e2=entry(members[me],{id:aid});if(ac&&ac.kind==='run'&&e2&&e2.days&&isDone(e2.days[b.dataset.d]))return openKm(aid,b.dataset.d);return toggle(me,aid,b.dataset.d)}
+  if(b.id==='kmRm'){const e2=entry(members[me],{id:kmAt.aid});const days=Object.assign({},e2&&e2.days);delete days[kmAt.n];$('#kmBox').hidden=true;return savePart(me,kmAt.aid,{days})}
   if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
   if(b.dataset.rm)return savePart(b.dataset.rm,aid,{joined:false});
   if(b.dataset.edit){const a=acts.find(x=>x.id===b.dataset.edit);if(!a)return;editing=a.id;
@@ -368,6 +394,11 @@ $('#nameForm').addEventListener('submit',async e=>{e.preventDefault();
     err(m.includes('wrong code')?(sheetMode==='signin'?"That name and code don't match.":"That code doesn't match the one you chose before."):"Couldn't save. Check your connection and try again.")}
   finally{$('#nmGo').disabled=false}});
 $('#nameCancel').addEventListener('click',()=>{$('#nameBox').hidden=true;pendingJoin=null});
+$('#kmCancel').addEventListener('click',()=>{$('#kmBox').hidden=true});
+$('#kmForm').addEventListener('submit',e=>{e.preventDefault();if(!kmAt)return;
+  const raw=$('#kmIn').value.trim().replace(',','.'),v=+raw;if(!/^\d+(\.\d)?$/.test(raw)||!(v>0&&v<=500)){$('#kmErr').hidden=false;return}
+  const a=acts.find(x=>x.id===kmAt.aid),e2=entry(members[me],{id:kmAt.aid}),days=Object.assign({},e2&&e2.days),k=fmt(v);
+  days[kmAt.n]=a&&k===distAt(a,kmAt.n)?true:k;$('#kmBox').hidden=true;savePart(me,kmAt.aid,{days})});
 $('#pinCancel').addEventListener('click',()=>{$('#pinBox').hidden=true});
 $('#pinForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pinIn').value;
   try{const ok=await rpc('admin_check',{pin:p});if(ok===true){pin=p;canEdit=true;store.set('advent-pin',p);$('#pinBox').hidden=true;render();$('#admin').scrollIntoView({behavior:'smooth'})}else $('#pinErr').hidden=false}
