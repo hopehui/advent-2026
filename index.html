@@ -395,6 +395,9 @@ $('#nameForm').addEventListener('submit',async e=>{e.preventDefault();
   finally{$('#nmGo').disabled=false}});
 $('#nameCancel').addEventListener('click',()=>{$('#nameBox').hidden=true;pendingJoin=null});
 $('#kmCancel').addEventListener('click',()=>{$('#kmBox').hidden=true});
+/* Keep pop-ups above the on-screen keyboard (iOS doesn't shrink the page for it). */
+if(window.visualViewport){const vv=window.visualViewport,fit=()=>document.querySelectorAll('.overlay').forEach(o=>{o.style.top=vv.offsetTop+'px';o.style.height=vv.height+'px';o.style.bottom='auto'});
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 $('#kmForm').addEventListener('submit',e=>{e.preventDefault();if(!kmAt)return;
   const raw=$('#kmIn').value.trim().replace(',','.'),v=+raw;if(!/^\d+(\.\d)?$/.test(raw)||!(v>0&&v<=500)){$('#kmErr').hidden=false;return}
   const a=acts.find(x=>x.id===kmAt.aid),e2=entry(members[me],{id:kmAt.aid}),days=Object.assign({},e2&&e2.days),k=fmt(v);
