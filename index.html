@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Advent 2026</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -10,6 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Advent 2026">
 <meta name="theme-color" content="#16202b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{var d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),ls=localStorage;if(!(ls.getItem('advent-me')&&ls.getItem('advent-code'))||ls.getItem('advent-splash')!==k)document.documentElement.classList.add('land')}catch(e){document.documentElement.classList.add('land')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +29,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;font-weight:500;line-height:1.08;text-wrap:balance}
-.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
 header{padding:clamp(14px,4vw,40px) 0 16px}
 .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:20px 20px 16px;color:#fff;background:linear-gradient(90deg,rgb(8 12 10/.6),rgb(8 12 10/.2) 55%,rgb(8 12 10/0)),#14202a url(header.jpg) center/cover}
 .hero::before{content:"";position:absolute;inset:-20%;z-index:-2;filter:blur(38px);opacity:.45;background:radial-gradient(34% 55% at 66% 30%,#b3242c 0,transparent 70%),radial-gradient(28% 50% at 80% 88%,#f2c45c 0,transparent 75%),radial-gradient(45% 55% at 20% 75%,#1f5a3a 0,transparent 72%),linear-gradient(160deg,#123524,#0b1f15)}
@@ -129,12 +131,12 @@ form.inline input{flex:1 1 12em;width:auto}
 .foot{text-align:center;font-size:14px;color:var(--muted);margin-top:30px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
-#landing{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;text-align:center;color:#fff;isolation:isolate;
+#landing{display:none;position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;z-index:20;align-items:center;justify-content:center;text-align:center;color:#fff;isolation:isolate;
  background:linear-gradient(rgb(8 12 10/.22),rgb(8 12 10/.22)),#14202a url(header.jpg) center/cover;transition:opacity .45s}
 #landing::before{content:"";position:absolute;inset:-20%;z-index:-1;filter:blur(38px);opacity:.45;background:radial-gradient(34% 55% at 66% 30%,#b3242c 0,transparent 70%),radial-gradient(28% 50% at 80% 88%,#f2c45c 0,transparent 75%),radial-gradient(45% 55% at 20% 75%,#1f5a3a 0,transparent 72%),linear-gradient(160deg,#123524,#0b1f15)}
 #landing::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;mix-blend-mode:overlay;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-html.land #landing{display:flex}html.land body{overflow:hidden}
+html.land #landing{display:flex}html.land body{overflow:hidden}html.land:not(.fade){background:#14202a}
 #landing.out{opacity:0;pointer-events:none}
 #landing{cursor:pointer}.land-in{animation:landIn .9s ease-out both}@keyframes landIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .land-in{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px}
@@ -425,7 +427,7 @@ if(!live){note('Preview: this copy is not connected to a database yet.');
 {const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   if(document.documentElement.classList.contains('land')){
     const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
-    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');setTimeout(()=>{document.documentElement.classList.remove('land');L.classList.remove('out')},450)};
+    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>{document.documentElement.classList.remove('land','fade');L.classList.remove('out')},450)};
     L.addEventListener('click',hide);setTimeout(hide,2200)}}
 render();load();
 setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
