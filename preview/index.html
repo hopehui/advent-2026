@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent 2026</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Advent 2026">
+<meta name="theme-color" content="#16202b">
+<script>try{var d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),ls=localStorage;if(!(ls.getItem('advent-me')&&ls.getItem('advent-code'))||ls.getItem('advent-splash')!==k)document.documentElement.classList.add('land')}catch(e){document.documentElement.classList.add('land')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clean, quietly encouraging; a fitness-challenge app for an advent group.
+   IDEA: each activity is a challenge card with a 24-bar streak strip, one bar per day.
+   PICTURE: the streak strip and today's challenge row, big numbers underneath.
+   COLOUR and TYPE: warm off-white ground, white cards, ink black, honey-gold done bars; Inter Tight light display + Inter Tight text.
+   LAYOUT: one column up to 640px, big two-tone greeting, stacked cards, organiser tools at the end. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f0ec,#111110);--card:light-dark(#ffffff,#1c1c1a);--ink:light-dark(#121212,#f2f1ec);
+--muted:light-dark(#8d8b85,#9a978f);--line:light-dark(#e7e5df,#2e2d2a);--off:light-dark(#d9d6ce,#3a3935);
+--gold:#e0a920;--soft:light-dark(#f4f3ef,#252522);--dark:light-dark(#121212,#f2f1ec);--on-dark:light-dark(#fff,#121212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.08;text-wrap:balance}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(14px,4vw,40px) 0 16px}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:20px 20px 16px;color:#fff;background:linear-gradient(90deg,rgb(8 12 10/.6),rgb(8 12 10/.2) 55%,rgb(8 12 10/0)),#14202a url(../header.jpg) center/cover}
+.hero::before{content:"";position:absolute;inset:-20%;z-index:-2;filter:blur(38px);opacity:.45;background:radial-gradient(34% 55% at 66% 30%,#b3242c 0,transparent 70%),radial-gradient(28% 50% at 80% 88%,#f2c45c 0,transparent 75%),radial-gradient(45% 55% at 20% 75%,#1f5a3a 0,transparent 72%),linear-gradient(160deg,#123524,#0b1f15)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .hi{color:rgb(255 255 255/.7)}.hero .pill{background:rgb(255 255 255/.16);color:#fff;backdrop-filter:blur(6px)}
+.hero #who{margin-top:4px}.hero #who:empty{display:none}.hero #who button{color:rgb(255 255 255/.55);font-size:13px;text-decoration:none;padding:6px 0}.hero #who button:hover{color:rgb(255 255 255/.85)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hi{font-size:clamp(30px,8vw,42px);font-weight:300;color:var(--muted);line-height:1.05;margin:0}
+header h1{font-size:clamp(30px,8vw,42px);font-weight:400;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.card .pill{background:var(--soft)}
+#who{margin:12px 0 0;font-size:14px;color:var(--muted)}
+#who button{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:6px 2px;cursor:pointer}
+main{padding:0 0 60px}
+.note{background:var(--card);border-radius:16px;padding:12px 16px;margin:0 0 12px}
+.note:empty{display:none}
+.card,.act{background:var(--card);border-radius:22px;padding:18px;margin:0 0 12px}
+.act-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.act h2{font-size:20px;font-weight:500}
+.desc{margin:4px 0 0;color:var(--muted);font-size:15px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:500 15px "Inter Tight",sans-serif;cursor:pointer;background:var(--dark);color:var(--on-dark);white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.btn.done{background:var(--gold);color:#121212}
+.btn:focus-visible,.door:focus-visible,.dot:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin:16px -2px 4px}
+.door{height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.door::before{content:"";width:3px;height:var(--h,26px);border-radius:2px;background:var(--off);transition:height .2s,background .2s}
+.door.done::before{background:var(--gold)}
+.door.today::before{height:calc(var(--h,26px) + 10px);width:4px;background:var(--ink)}
+.strip.chart .door{height:64px;align-items:flex-end}.strip.chart .door.today::before{height:var(--h)}
+span.door{cursor:default}
+.plan{margin-top:12px}.plan summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px 0 16px;border:1px solid var(--line);border-radius:16px;font-size:15px;font-weight:500}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary small{color:var(--muted);font-weight:400;font-size:14px}
+.plan summary .chev{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.plan summary .chev::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.pd.ghost b{color:var(--muted);font-weight:400}
+.pd b .u{font-style:normal;font-size:10px;color:var(--muted);margin-left:1px;font-weight:400}.plangrid .pd b.dec{font-size:clamp(14px,4vw,15px);letter-spacing:-.02em}.pd b.dec .u{font-size:9px;margin-left:0}.plangrid .pd b.dec2{font-size:clamp(12.5px,3.5vw,14px)}.pd b.dec2 .u{font-size:8px}
+.gfoot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 2px;font-size:13px;color:var(--muted)}.gfoot b{color:var(--ink);font-weight:500;font-size:15px}
+.alt{display:block;margin:8px 4px 0;font:14px "Inter Tight",sans-serif;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.todayrow b .gd{display:inline;font-size:13px;font-weight:400;color:var(--muted)}
+button.pd{cursor:pointer;-webkit-appearance:none;appearance:none;color:inherit}.pd b:only-child{margin-top:0;font-size:16px}button.pd:active{transform:scale(.95)}.pd.future{opacity:.5}
+.plan[open] summary .chev::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.plan .chev .o{display:none}.plan[open] .chev .o{display:inline}.plan[open] .chev .c{display:none}
+.plangrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.pw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
+.pd{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:48px;margin:0;font-variant-numeric:tabular-nums;background:var(--soft);border:0;font:inherit;border-radius:10px;padding:4px;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}.pd b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:500;color:var(--ink);margin-top:3px;white-space:nowrap}
+.pd.today{box-shadow:inset 0 0 0 2px var(--ink)}.pd.done,.pd.today.done{box-shadow:inset 0 0 0 2px var(--gold)}
+.door.today.done::before{background:var(--gold)}
+.door:disabled{cursor:default}.door:disabled::before{opacity:.45}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 4px}
+.todayrow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:16px;padding:12px 12px 12px 16px;margin-top:12px}
+.todayrow small{display:block;color:var(--muted);font-size:13px}
+.todayrow b{font-weight:500;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.stat{padding:2px 12px;border-left:1px solid var(--line)}.stat:first-child{border-left:0;padding-left:0}
+.stat small{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:clamp(26px,7vw,34px);font-weight:400;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b i{font-style:normal;font-size:14px;color:var(--muted);margin-left:2px}
+.board{margin-top:14px}
+.grpbody{padding-top:6px}
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 15px "Inter Tight",sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--dark);color:var(--on-dark)}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.board h3{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 4px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:4px 0}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
+.dot{height:24px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
+.dot::before{content:"";width:2px;height:14px;border-radius:2px;background:var(--off)}
+.dot.done::before{background:var(--gold)}.dot.today::before{height:20px;background:var(--ink)}.dot.today.done::before{background:var(--gold)}
+.dot.future::before{opacity:.45}
+button.dot{cursor:pointer}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto}.row .dots{grid-column:1/-1;grid-row:2}}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:4px 6px}
+form.inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select{font:16px "Inter Tight",sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+form.inline input{flex:1 1 12em;width:auto}
+#admin{margin-top:28px}
+#admin>h2{font-size:26px;font-weight:400;margin-bottom:6px}
+.field{display:block;margin:12px 0}.field span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.alist{list-style:none;padding:0;margin:12px 0}
+.alist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+@media(min-width:600px){.overlay{align-items:center}}
+.overlay[hidden]{display:none}
+.sheet{background:var(--card);border-radius:24px;padding:24px;width:min(440px,100%)}
+.sheet h2{font-size:24px;font-weight:400;margin-bottom:6px}
+.sheet p{margin:0 0 12px;color:var(--muted)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.foot{text-align:center;font-size:14px;color:var(--muted);margin-top:30px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+#landing{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;text-align:center;color:#fff;isolation:isolate;
+ background:linear-gradient(rgb(8 12 10/.22),rgb(8 12 10/.22)),#14202a url(../header.jpg) center/cover;transition:opacity .45s}
+#landing::before{content:"";position:absolute;inset:-20%;z-index:-1;filter:blur(38px);opacity:.45;background:radial-gradient(34% 55% at 66% 30%,#b3242c 0,transparent 70%),radial-gradient(28% 50% at 80% 88%,#f2c45c 0,transparent 75%),radial-gradient(45% 55% at 20% 75%,#1f5a3a 0,transparent 72%),linear-gradient(160deg,#123524,#0b1f15)}
+#landing::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.land #landing{display:flex}html.land body{overflow:hidden}
+#landing.out{opacity:0;pointer-events:none}
+#landing{cursor:pointer}.land-in{animation:landIn .9s ease-out both}@keyframes landIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.land-in{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px}
+.land-in h1{font-size:clamp(44px,13vw,72px);font-weight:300;letter-spacing:-.01em}
+.land-in .pill{background:rgb(255 255 255/.16);color:#fff;backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){#landing{transition:none}.land-in{animation:none}.door::before,.plan summary .chev::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="landing" aria-hidden="true">
+  <div class="land-in">
+    <h1>Advent <span id="landYear"></span></h1>
+    <span class="pill" id="landDay"></span>
+  </div>
+</div>
+<header><div class="wrap"><div class="hero">
+  <div class="top"><div><p class="hi" id="hi">Welcome to</p><h1 id="hname">Advent</h1></div><span class="pill" id="status">1–24 Dec</span></div>
+  <p id="who"></p>
+</div></div></header>
+<main class="wrap">
+  <p class="note" id="note">Loading the group's progress…</p>
+  <nav class="tabs" id="tabs" aria-label="Challenges" hidden></nav>
+  <div id="acts"></div>
+  <section id="admin" class="card" hidden>
+    <h2>Set up this year's activities</h2>
+    <p class="desc">Activities you add here belong to this December only; next year everyone joins afresh. Unlocked with your organiser PIN on this device. <button type="button" class="x" id="lock">Lock</button></p>
+    <ul class="alist" id="alist"></ul>
+    <form id="aform">
+      <h3 id="aformTitle" style="font-size:20px;margin-top:10px">Add an activity</h3>
+      <label class="field"><span>Name</span><input id="fTitle" required maxlength="60" placeholder="Read Luke"></label>
+      <label class="field"><span>Short description</span><input id="fDesc" maxlength="160" placeholder="One chapter a day, finishing on Christmas Eve"></label>
+      <label class="field"><span>Type</span><select id="fKind"><option value="tick">Tick off a daily task</option><option value="run">Daily distance</option></select></label>
+      <div id="tickFields" class="two">
+        <label class="field"><span>Label for each day</span><input id="fPattern" maxlength="40" placeholder="Luke {n}"></label>
+        <label class="field"><span>Counted as</span><input id="fNoun" maxlength="30" placeholder="chapters"></label>
+      </div>
+      <div id="runFields" class="two" hidden>
+        <label class="field"><span>Distance each day</span><input id="fDist" inputmode="decimal" placeholder="5, or 24 values: 3, 2, 6 …"></label>
+        <label class="field"><span>Unit</span><select id="fUnit"><option>km</option><option>miles</option></select></label>
+      </div>
+      <p class="desc" style="font-size:14px">In the day label, {n} becomes the day number, so "Luke {n}" shows Luke 1 to Luke 24. For distances, give one number for every day, or 24 numbers for a different distance each day.</p>
+      <div class="actions"><button type="button" class="btn ghost" id="aCancel" hidden>Cancel</button><button class="btn" id="aSave">Add activity</button></div>
+    </form>
+  </section>
+  <p class="foot"><button type="button" class="x" id="iam">Sign in</button> · <button type="button" class="x" id="org">Organiser</button></p>
+</main>
+<div class="overlay" id="nameBox" hidden>
+  <form class="sheet" id="nameForm">
+    <h2 id="nmTitle">Join in</h2>
+    <p id="nmText"></p>
+    <label class="field" id="nameWrap"><span>Your name</span><input id="nameIn" maxlength="40" autocomplete="given-name" placeholder="Your name"></label>
+    <label class="field" id="codeWrap"><span id="codeLbl">Choose a 4-digit code</span><input id="codeIn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></label>
+    <p id="nmErr" style="color:#c43d3d;margin:4px 0 0" hidden></p>
+    <p style="margin:10px 0 0"><button type="button" class="x" id="nmSwitch"></button></p>
+    <div class="actions"><button type="button" class="btn ghost" id="nameCancel">Cancel</button><button class="btn" id="nmGo">Save</button></div>
+  </form>
+</div>
+<div class="overlay" id="kmBox" hidden>
+  <form class="sheet" id="kmForm">
+    <h2 id="kmTitle" style="margin-bottom:18px">Your run</h2>
+    <div style="display:flex;gap:8px;align-items:center"><input id="kmIn" inputmode="decimal" autocomplete="off" placeholder="Distance" aria-label="Distance you ran" style="flex:1"><span id="kmUnit" style="color:var(--muted)">km</span></div>
+    <p id="kmErr" style="color:#c43d3d;margin:8px 0 0" hidden>Enter a distance with up to one decimal place, like 3 or 2.5.</p>
+    <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn ghost" id="kmCancel" style="flex:1">Cancel</button><button class="btn" style="flex:1">Save</button></div>
+    <p style="margin:14px 0 0;text-align:center"><button type="button" class="alt" id="kmRm" style="margin:0 auto">Remove this run</button></p>
+  </form>
+</div>
+<div class="overlay" id="pinBox" hidden>
+  <form class="sheet" id="pinForm">
+    <h2>Organiser</h2>
+    <p>Enter the organiser PIN to set up activities and tick on behalf of others.</p>
+    <input id="pinIn" type="password" required autocomplete="off" placeholder="PIN">
+    <p id="pinErr" style="color:#c43d3d;margin:8px 0 0" hidden>That PIN didn't work.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="pinCancel">Cancel</button><button class="btn">Unlock</button></div>
+  </form>
+</div>
+<script>
+{
+/* Supabase project settings. The anon key is public by design; access is limited by row-level security. */
+const SB_URL='https://kuljclnmtbcfvilqwgwg.supabase.co';
+const SB_KEY='sb_publishable_REQoHudXpc4w440SJlYqlg_g66Xs292';
+const YEAR=new Date().getFullYear(),DAYS=24; /* each December shows only that year's activities; people join afresh */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let me=store.get('advent-me'),code=store.get('advent-code'),sheetMode='new',pin=store.get('advent-pin'),canEdit=!!pin,acts=[],members={},pendingJoin=null,editing=null,delArm=null,pending=0;
+const chains={},openPlans=new Set();let curTab=store.get('advent-tab');
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.plan){d.open?openPlans.add(d.dataset.plan):openPlans.delete(d.dataset.plan)}},true);
+const live=SB_URL.startsWith('https://');
+
+async function api(path,opts={}){
+  const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({},opts,{headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{},opts.headers||{})}));
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const rpc=(fn,body)=>api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function today(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+  if(y<YEAR||(y===YEAR&&m<11))return 0; if(y>YEAR)return 25; return Math.min(d.getDate(),25)}
+function label(a,n){return a.kind==='run'?`${fmt(distAt(a,n))} ${a.unit||'km'}`:String(a.pattern||'Day {n}').replace('{n}',n)}
+function distAt(a,n){const d=Array.isArray(a.distances)?a.distances[n-1]:null;return d!=null&&d!==''?+d:(+a.distance||0)}
+/* A day is true (ran the guide) or a number (km actually run). */
+function isDone(v){return v===true||(typeof v==='number'&&v>0)}
+function ranAt(a,days,n){const v=days&&days[n];return v===true?distAt(a,n):typeof v==='number'?v:0}
+function kmDone(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let k=0;for(let n=1;n<=DAYS;n++)k+=ranAt(a,e.days,n);return k}
+function kmAll(a){let k=0;for(let n=1;n<=DAYS;n++)k+=distAt(a,n);return k}
+function entry(m,a){return m&&m.acts&&m.acts[a.id]||null}
+function count(m,a){const e=entry(m,a);if(!e||!e.days)return 0;let c=0;for(let n=1;n<=DAYS;n++)if(isDone(e.days[n]))c++;return c}
+function fmt(x){return Math.round(x*10)/10}
+function note(t){$('#note').textContent=t||''}
+
+function header(){
+  document.title="Advent "+YEAR;
+  const t=today(),el=$('#status');
+  el.textContent=t===0?'Starts 1 Dec':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
+  const m=me&&members[me];
+  $('#hi').textContent=m?'Welcome':'Welcome to';$('#hname').textContent=m?m.name:'Advent '+YEAR;
+  $('#who').innerHTML=m?`<button id="rename">Change name</button>`:'';
+  $('#iam').textContent=m&&code?'Signed in as '+m.name:'Sign in';
+}
+
+function streak(m,a,t){const e=entry(m,a);if(!e||!e.days||t<1)return 0;let n=Math.min(t,DAYS);if(!isDone(e.days[n]))n--;let s=0;while(n>=1&&isDone(e.days[n])){s++;n--}return s}
+function render(){
+  header();
+  const t=today(),list=[...acts].sort((a,b)=>(a.ord||0)-(b.ord||0));
+  if(!list.length)$('#acts').innerHTML=`<p class="empty">No activities yet.${canEdit?' Add the first one below.':''}</p>`;
+  if(list.length&&!list.some(a=>a.id===curTab))curTab=list[0].id;
+  $('#tabs').hidden=list.length<2;
+  $('#tabs').innerHTML=list.map(a=>`<button class="tab${a.id===curTab?' on':''}" data-tab="${esc(a.id)}" aria-pressed="${a.id===curTab}">${esc(a.title)}</button>`).join('');
+  if(list.length)$('#acts').innerHTML=list.filter(a=>list.length<2||a.id===curTab).map(a=>{
+    const run=a.kind==='run',unit=esc(a.unit||'km');
+    const people=Object.entries(members).filter(([,m])=>entry(m,a)&&entry(m,a).joined).map(([id,m])=>({id,m,c:count(m,a),k:kmDone(m,a)})).sort((x,y)=>String(x.m.name).localeCompare(String(y.m.name)));
+    const groupTotal=run?`${fmt(people.reduce((s,p)=>s+p.k,0))}<i>${unit}</i>`:`${people.reduce((s,p)=>s+p.c,0)}<i>${esc(a.noun||'days')}</i>`;
+    const mine=me&&entry(members[me],a),joined=!!(mine&&mine.joined),m=members[me];
+    const myC=joined?count(m,a):0,st=joined?streak(m,a,t):0;
+    let strip='';const mx=run?Math.max(...Array.from({length:DAYS},(_,i)=>distAt(a,i+1)),1):1;
+    const hv=n=>run?` style="--h:${Math.round(10+44*distAt(a,n)/mx)}px"`:'';
+    for(let n=1;n<=DAYS;n++){const d=joined&&mine.days&&isDone(mine.days[n]);
+      strip+=joined?`<button class="door${d?' done':''}${n===t?' today':''}" data-d="${n}"${hv(n)} ${n>t?'disabled':''} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}"></button>`
+        :`<span class="door${n===t?' today':''}"${hv(n)} aria-hidden="true"></span>`}
+    const off=(new Date(YEAR,11,1).getDay()+6)%7;
+    const plan=`<details class="plan" data-plan="${esc(a.id)}"${openPlans.has(a.id)?' open':''}><summary><span>Challenge overview</span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary>${joined?`<p class="hint">${run?'Tap a day to log the guide, or tap a logged day to change it.':'Tap a day to tick or untick it. Future days open on the day.'}</p>`:''}<div class="plangrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="pw">${w}</span>`).join('')}${Array.from({length:DAYS},(_,i)=>{const n=i+1,d=joined&&mine.days&&isDone(mine.days[n]),can=joined&&n<=t,st=n===1&&off?` style="grid-column-start:${off+1}"`:'';
+      const kv=fmt(d?ranAt(a,mine.days,n):distAt(a,n));const inner=run?`${n}<b${String(kv).length>=4?' class="dec dec2"':kv%1?' class="dec"':''}>${kv}<i class="u">${unit}</i></b>`:`<b>${n}</b>`;
+      const gh=run&&joined&&!d?' ghost':'';
+      return can?`<button class="pd${d?' done':''}${gh}${n===t?' today':''}" data-d="${n}"${st} aria-pressed="${d}" aria-label="${n} December, ${esc(label(a,n))}${d?', done':''}">${inner}</button>`
+        :`<div class="pd${gh}${n>t?' future':''}${n===t?' today':''}"${st}>${inner}</div>`}).join('')}</div>${run?`<div class="gfoot"><span>${joined?`You've run <b>${fmt(kmDone(m,a))} ${unit}</b>`:''}</span><span>Guide: ${fmt(kmAll(a))} ${unit} over advent</span></div>`:''}</details>`;
+    const doneToday=joined&&t>=1&&t<=DAYS&&mine.days&&isDone(mine.days[t]);
+    const ranT=doneToday?ranAt(a,mine.days,t):0,todayLbl=run&&doneToday&&ranT!==distAt(a,t)?`${fmt(ranT)} ${unit} <small class="gd">· guide ${fmt(distAt(a,t))}</small>`:esc(label(a,t));
+    const rows=people.map(p=>{let dots='';const may=p.id===me||canEdit;
+      for(let n=1;n<=DAYS;n++){const d=p.m.acts[a.id].days&&isDone(p.m.acts[a.id].days[n]),cls=`dot${d?' done':''}${n===t?' today':''}${n>t?' future':''}`;
+        dots+=may&&n<=t?`<button class="${cls}" data-m="${esc(p.id)}" data-d="${n}" aria-label="${esc(p.m.name)}, ${n} December"></button>`:`<span class="${cls}"></span>`}
+      return `<div class="row"><span class="nm">${esc(p.m.name||'Someone')}${p.id===me?' (you)':''}${canEdit&&p.id!==me?` <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.m.name)} from this activity">×</button> <button class="x" data-reset="${esc(p.id)}" style="font-size:13px">reset code</button>`:''}</span><div class="dots">${dots}</div><span class="ct">${run?`${fmt(p.k)} ${unit}`:`${p.c}/24`}</span></div>`}).join('');
+    return `<article class="act" data-a="${esc(a.id)}">
+      <div class="act-head"><h2>${esc(a.title)}</h2>${joined?`<span class="pill">${run?`${fmt(kmDone(m,a))} ${unit} done`:`${st} day streak`}</span>`:`<span class="pill">${people.length} joined</span>`}</div>
+      ${a.descr?`<p class="desc">${esc(a.descr)}</p>`:''}
+      ${joined||run?`<div class="strip${run?' chart':''}">${strip}</div><div class="scale"><span>1 Dec</span><span>12</span><span>24 Dec</span></div>`:''}${plan}
+      ${joined?`
+        ${t>=1&&t<=DAYS?`<div class="todayrow"><div><small>Today, ${t} December${run?' · optional':''}</small><b>${todayLbl}</b></div><button class="btn door-today${doneToday?' done':''}" data-today="${t}">${doneToday?'Done ✓':'Mark done'}</button></div>${run&&joined?`<button type="button" class="alt" data-km="${t}">Ran a different distance?</button>`:''}`
+          :t===0?`<div class="todayrow"><div><small>Starts 1 December</small><b>${esc(label(a,1))}</b></div></div>`:''}
+        <div class="stats"><div class="stat"><small>${run?'Runs':'Done'}</small><b>${myC}<i>${run?(myC===1?'run':'runs'):'/24'}</i></b></div>
+        <div class="stat"><small>${run?'Distance':'Streak'}</small><b>${run?`${fmt(kmDone(m,a))}<i>${unit}</i>`:`${st}<i>days</i>`}</b></div>
+        <div class="stat"><small>Group</small><b>${groupTotal}</b></div></div>`
+      :`<div class="todayrow"><div><small>${run?'Pick the days you want':'Daily challenge'}</small><b>${run?`${fmt(kmAll(a))} ${unit} over advent`:esc(label(a,1))+' to '+esc(label(a,DAYS))}</b></div>${live?'<button class="btn join">Join</button>':''}</div>`}
+      <div class="board"><details class="plan grp" data-plan="g_${esc(a.id)}"${openPlans.has('g_'+a.id)?' open':''}><summary><span>Group <small>· ${people.length} ${people.length===1?'person':'people'}${people.length&&t>=1&&t<=DAYS?` · ${people.filter(p=>p.m.acts[a.id].days&&isDone(p.m.acts[a.id].days[t])).length} ${run?'ran':'done'} today`:''}</small></span><span class="chev"><span class="c">Show</span><span class="o">Hide</span></span></summary><div class="grpbody">${rows||'<p class="desc">Nobody has joined yet. Be the first.</p>'}
+      ${canEdit?`<form class="inline addp"><input maxlength="40" placeholder="Add someone by name" aria-label="Add someone by name"><button class="btn small">Add</button></form>`:''}</div></details>
+      ${joined&&live?'<p style="margin:10px 0 0;text-align:right"><button class="x leave">Leave this activity</button></p>':''}</div>
+    </article>`}).join('');
+  $('#admin').hidden=!canEdit;
+  if(canEdit)$('#alist').innerHTML=list.map(a=>`<li><span>${esc(a.title)}</span><span><button class="btn ghost small" data-edit="${esc(a.id)}">Edit</button> <button class="btn ghost small" data-del="${esc(a.id)}">${delArm===a.id?'Tap again to delete':'Delete'}</button></span></li>`).join('')||'<li class="desc">None yet.</li>';
+}
+
+async function load(){
+  if(!live||pending)return;
+  try{
+    const [a,p]=await Promise.all([api(`activities?select=*&year=eq.${YEAR}&order=ord`),api('people?select=id,name')]);
+    const x=a.length?await api('participation?select=person_id,activity_id,joined,days&activity_id=in.('+a.map(v=>encodeURIComponent(v.id)).join(',')+')'):[];
+    if(pending)return;
+    const m={};p.forEach(r=>{m[r.id]={name:r.name,acts:{}}});
+    x.forEach(r=>{if(m[r.person_id])m[r.person_id].acts[r.activity_id]={joined:r.joined,days:r.days||{}}});
+    acts=a;members=m;note('');render();
+  }catch(e){note("Can't reach the tracker right now. It will refresh when your connection is back.")}
+}
+function codeFail(){code=null;store.set('advent-code',null);note('Your code needs checking. Sign in again with your name and code.');openSheet('signin',null)}
+function queue(id,fn){pending++;chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(e=>{const m=String(e&&e.message);
+  if(m.includes('wrong code'))codeFail();else if(m.includes('wrong pin'))adminFail(e);else note("That change didn't save. Check your connection and try again.")}).finally(()=>{pending--;if(!pending)load()});return chains[id]}
+function savePart(id,aid,patch){const m=members[id];if(!m)return;
+  const self=id===me;
+  if(self&&!code){pendingJoin=null;return openSheet(m?'setcode':'new',null)}
+  if(!self&&!canEdit)return;
+  const e=m.acts[aid]=Object.assign({joined:true,days:{}},m.acts[aid],patch);render();
+  return queue(id,()=>self?rpc('save_days',{pid:id,pcode:code,aid,pjoined:e.joined,pdays:e.days}):rpc('admin_save_days',{pin,pid:id,aid,pjoined:e.joined,pdays:e.days}))}
+function toggle(id,aid,n){const e=entry(members[id],{id:aid});const days=Object.assign({},e&&e.days);if(isDone(days[n]))delete days[n];else days[n]=true;savePart(id,aid,{days})}
+
+const SHEETS={
+  new:['Join in','Your name shows on the group board. Choose a 4-digit code so you can sign in on your other devices and only you can tick your days.','Choose a 4-digit code','Joined before? Sign in with your name and code','Join'],
+  signin:['Sign in','Enter the name and 4-digit code you joined with.','Your 4-digit code','New here? Join instead','Sign in'],
+  setcode:['Choose your code','Pick a 4-digit code. You will use it with your name to sign in on other devices.','Choose a 4-digit code','','Save'],
+  rename:['Change your name','This is the name the group sees.','','','Save']};
+function openSheet(mode,join){sheetMode=mode;if(join!==undefined)pendingJoin=join;const c=SHEETS[mode];
+  $('#nmTitle').textContent=c[0];$('#nmText').textContent=c[1];$('#codeLbl').textContent=c[2];$('#nmSwitch').textContent=c[3];$('#nmSwitch').hidden=!c[3];$('#nmGo').textContent=c[4];
+  $('#codeWrap').hidden=mode==='rename';$('#nmErr').hidden=true;$('#codeIn').value='';
+  $('#nameIn').value=(mode!=='signin'&&me&&members[me]&&members[me].name)||'';
+  $('#nameWrap').hidden=mode==='setcode';
+  $('#nameBox').hidden=false;(mode==='setcode'?$('#codeIn'):$('#nameIn')).focus()}
+let kmAt=null;
+function openKm(aid,n){const a=acts.find(x=>x.id===aid);if(!a)return;n=+n;kmAt={aid,n};const e=entry(members[me],a),done=e&&e.days&&isDone(e.days[n]),g=distAt(a,n),u=a.unit||'km';
+  $('#kmTitle').textContent=`${n} December`;$('#kmUnit').textContent=u;
+  $('#kmIn').value=done?fmt(ranAt(a,e.days,n)):'';$('#kmErr').hidden=true;$('#kmRm').hidden=!done;$('#kmBox').hidden=false;$('#kmIn').focus()}
+function askName(join){openSheet(me&&members[me]?(code?'rename':'setcode'):'new',join)}
+function adminFail(e){if(String(e&&e.message).includes('wrong pin')){pin=null;canEdit=false;store.set('advent-pin',null);note('Your organiser PIN no longer works. Unlock again from the bottom of the page.')}else note("That change didn't save. Check your connection and try again.");render()}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const art=b.closest('.act'),aid=art&&art.dataset.a;
+  if(b.id==='rename')return askName(null);
+  if(b.id==='iam')return openSheet('signin',null);
+  if(b.id==='nmSwitch')return openSheet(sheetMode==='signin'?'new':'signin');
+  if(b.dataset.reset){rpc('admin_reset_code',{pin,pid:b.dataset.reset}).then(()=>note('Code cleared. They can sign in with their name and a new code.'),adminFail);return}
+  if(b.id==='org'){if(canEdit){$('#admin').scrollIntoView({behavior:'smooth'});return}$('#pinErr').hidden=true;$('#pinIn').value='';$('#pinBox').hidden=false;$('#pinIn').focus();return}
+  if(b.id==='lock'){pin=null;canEdit=false;store.set('advent-pin',null);render();return}
+  if(b.classList.contains('join')){if(!me||!members[me])return openSheet('new',aid);if(!code)return openSheet('setcode',aid);return savePart(me,aid,{joined:true})}
+  if(b.classList.contains('leave'))return savePart(me,aid,{joined:false});
+  if(b.classList.contains('door'))return toggle(me,aid,b.dataset.d);
+  if(b.dataset.tab){curTab=b.dataset.tab;store.set('advent-tab',curTab);render();return}
+  if(b.dataset.today)return toggle(me,aid,b.dataset.today);
+  if(b.dataset.km)return openKm(aid,b.dataset.km);
+  if(b.classList.contains('pd')){const ac=acts.find(x=>x.id===aid),e2=entry(members[me],{id:aid});if(ac&&ac.kind==='run'&&e2&&e2.days&&isDone(e2.days[b.dataset.d]))return openKm(aid,b.dataset.d);return toggle(me,aid,b.dataset.d)}
+  if(b.id==='kmRm'){const e2=entry(members[me],{id:kmAt.aid});const days=Object.assign({},e2&&e2.days);delete days[kmAt.n];$('#kmBox').hidden=true;return savePart(me,kmAt.aid,{days})}
+  if(b.classList.contains('dot'))return toggle(b.dataset.m,aid,b.dataset.d);
+  if(b.dataset.rm)return savePart(b.dataset.rm,aid,{joined:false});
+  if(b.dataset.edit){const a=acts.find(x=>x.id===b.dataset.edit);if(!a)return;editing=a.id;
+    $('#fTitle').value=a.title||'';$('#fDesc').value=a.descr||'';$('#fKind').value=a.kind||'tick';$('#fPattern').value=a.pattern||'';$('#fNoun').value=a.noun||'';
+    $('#fDist').value=Array.isArray(a.distances)?a.distances.join(', '):(a.distance||'');$('#fUnit').value=a.unit||'km';kindSwap();$('#aformTitle').textContent='Edit activity';$('#aSave').textContent='Save changes';$('#aCancel').hidden=false;$('#aform').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.del){if(delArm!==b.dataset.del){delArm=b.dataset.del;render();return}
+    const id=b.dataset.del;delArm=null;acts=acts.filter(a=>a.id!==id);render();rpc('admin_delete_activity',{pin,aid:id}).then(load,adminFail);return}
+});
+document.addEventListener('submit',e=>{
+  if(!e.target.classList.contains('addp'))return;e.preventDefault();
+  const inp=e.target.querySelector('input'),name=inp.value.trim().slice(0,40),aid=e.target.closest('.act').dataset.a;if(!name)return;
+  const ex=Object.entries(members).find(([,m])=>String(m.name).toLowerCase()===name.toLowerCase());
+  const id=ex?ex[0]:newId();
+  if(!ex){members[id]={name,acts:{}};render()}
+  (ex?Promise.resolve():queue(id,()=>rpc('admin_add_person',{pin,pid:id,pname:name}))).then(()=>savePart(id,aid,{joined:true}));inp.value='';
+});
+$('#nameForm').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('#nameIn').value.trim().slice(0,40),pc=$('#codeIn').value.trim(),err=t=>{$('#nmErr').textContent=t;$('#nmErr').hidden=false};
+  if(sheetMode!=='setcode'&&!name)return err('Please enter your name.');
+  if(sheetMode!=='rename'&&!/^[0-9]{4}$/.test(pc))return err('The code is 4 digits.');
+  $('#nmGo').disabled=true;
+  try{
+    if(sheetMode==='signin'){const id=await rpc('person_signin',{pname:name,pcode:pc});me=id;code=pc}
+    else{if(!me)me=newId();const nm=sheetMode==='setcode'?((members[me]&&members[me].name)||name):name,pcode=sheetMode==='rename'?code:pc;
+      await rpc('person_join',{pid:me,pname:nm,pcode});code=pcode;members[me]=members[me]||{name:nm,acts:{}};members[me].name=nm}
+    store.set('advent-me',me);store.set('advent-code',code);$('#nameBox').hidden=true;note('');
+    const j=pendingJoin;pendingJoin=null;await load();if(j&&members[me])savePart(me,j,{joined:true});render();
+  }catch(x){const m=String(x&&x.message);
+    err(m.includes('wrong code')?(sheetMode==='signin'?"That name and code don't match.":"That code doesn't match the one you chose before."):"Couldn't save. Check your connection and try again.")}
+  finally{$('#nmGo').disabled=false}});
+$('#nameCancel').addEventListener('click',()=>{$('#nameBox').hidden=true;pendingJoin=null});
+$('#kmCancel').addEventListener('click',()=>{$('#kmBox').hidden=true});
+$('#kmForm').addEventListener('submit',e=>{e.preventDefault();if(!kmAt)return;
+  const raw=$('#kmIn').value.trim().replace(',','.'),v=+raw;if(!/^\d+(\.\d)?$/.test(raw)||!(v>0&&v<=500)){$('#kmErr').hidden=false;return}
+  const a=acts.find(x=>x.id===kmAt.aid),e2=entry(members[me],{id:kmAt.aid}),days=Object.assign({},e2&&e2.days),k=fmt(v);
+  days[kmAt.n]=a&&k===distAt(a,kmAt.n)?true:k;$('#kmBox').hidden=true;savePart(me,kmAt.aid,{days})});
+$('#pinCancel').addEventListener('click',()=>{$('#pinBox').hidden=true});
+$('#pinForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pinIn').value;
+  try{const ok=await rpc('admin_check',{pin:p});if(ok===true){pin=p;canEdit=true;store.set('advent-pin',p);$('#pinBox').hidden=true;render();$('#admin').scrollIntoView({behavior:'smooth'})}else $('#pinErr').hidden=false}
+  catch(err){$('#pinErr').hidden=false}});
+function parseDist(kind){if(kind!=='run')return{distance:null,distances:null};const v=$('#fDist').value.split(/[\s,;]+/).filter(Boolean).map(Number).filter(x=>x>0);
+  if(v.length>=DAYS)return{distance:v[0],distances:v.slice(0,DAYS)};return{distance:v[0]||5,distances:null}}
+function kindSwap(){const run=$('#fKind').value==='run';$('#runFields').hidden=!run;$('#tickFields').hidden=run}
+$('#fKind').addEventListener('change',kindSwap);
+function resetForm(){editing=null;$('#aform').reset();kindSwap();$('#aformTitle').textContent='Add an activity';$('#aSave').textContent='Add activity';$('#aCancel').hidden=true}
+$('#aCancel').addEventListener('click',resetForm);
+$('#aform').addEventListener('submit',e=>{e.preventDefault();
+  const title=$('#fTitle').value.trim();if(!title)return;const kind=$('#fKind').value;
+  const old=editing&&acts.find(a=>a.id===editing);
+  const a={year:old?(old.year||YEAR):YEAR,id:editing||(title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'activity')+'_'+YEAR+'_'+Math.random().toString(36).slice(2,6),
+    title,descr:$('#fDesc').value.trim(),kind,pattern:$('#fPattern').value.trim()||'Day {n}',noun:$('#fNoun').value.trim()||'days',
+    ...parseDist(kind),unit:$('#fUnit').value,ord:old?(old.ord||0):acts.reduce((m,x)=>Math.max(m,x.ord||0),0)+1};
+  acts=acts.filter(x=>x.id!==a.id).concat([a]);render();rpc('admin_save_activity',{pin,a}).then(load,adminFail);resetForm()});
+
+if(!live){note('Preview: this copy is not connected to a database yet.');
+  acts=[{id:'luke_2026',title:'Read Luke',descr:'One chapter of Luke a day, finishing the book on Christmas Eve.',kind:'tick',pattern:'Luke {n}',noun:'chapters',ord:1},{id:'run_2026',title:'Daily run',descr:'100 km over advent, with longer runs on Sundays.',kind:'run',distance:2,distances:[3,2,6,2,4,8,2,3,2,7,2,3,10,2,3,2,7,2,4,12,2,3,2,7],unit:'km',ord:2}];}
+{const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
+  if(document.documentElement.classList.contains('land')){
+    const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
+    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');setTimeout(()=>{document.documentElement.classList.remove('land');L.classList.remove('out')},450)};
+    L.addEventListener('click',hide);setTimeout(hide,2200)}}
+render();load();
+setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+</script>
+</body>
+</html>
