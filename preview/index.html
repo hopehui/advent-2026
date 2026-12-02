@@ -146,7 +146,7 @@ html.land{height:100%;background-color:#14202a;transition:--veil .45s;
  background-blend-mode:normal,overlay,normal,normal,normal,normal,normal,normal,normal}
 html.land.fade{--veil:var(--bg)}
 /* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
-@media not all and (display-mode:standalone){html.land{background-color:#433422}html.land #landing::before{content:"";position:fixed;top:0;left:0;right:0;height:16vh;background:linear-gradient(#433422,rgb(67 52 34/.6) 40%,rgb(67 52 34/0))}}
+@media not all and (display-mode:standalone){html.land{background-color:#232b19}html.land #landing::before{content:"";position:fixed;top:0;left:0;right:0;height:16vh;background:linear-gradient(#433422,rgb(67 52 34/.6) 40%,rgb(67 52 34/0))}}
 /* The home screen app reports a short viewport, so size the picture from the real screen height. */
 @media(display-mode:standalone){html.land{height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
