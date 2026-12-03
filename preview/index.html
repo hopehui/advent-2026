@@ -147,6 +147,7 @@ html.land{height:100%;background-color:#14202a;transition:--veil .45s;
 html.land.fade{--veil:var(--bg)}
 .bar-t,.bar-b,.fade-t,.fade-b{display:none;position:fixed;left:0;right:0;pointer-events:none}
 .bar-t{top:0;height:12px;background-color:#433422}.bar-b{bottom:0;height:12px;background-color:#232b19}
+.bar-t,.bar-b{transition:background-color .45s}html.land.fade .bar-t,html.land.fade .bar-b{background-color:var(--bg)}
 .fade-t{top:0;height:14vh;background:linear-gradient(#433422,rgb(67 52 34/.55) 35%,rgb(67 52 34/0))}
 .fade-b{bottom:0;height:14vh;background:linear-gradient(rgb(35 43 25/0),rgb(35 43 25/.55) 65%,#232b19)}
 /* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
