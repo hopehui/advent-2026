@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#16202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>document.documentElement.classList.add('land');try{document.documentElement.style.setProperty('--sh',Math.max(screen.width,screen.height)+'px');document.querySelector('meta[name=theme-color]').content='#433422'}catch(e){}</script>
+<script>document.documentElement.classList.add('land');try{var d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),ls=localStorage;if(!(ls.getItem('advent-me')&&ls.getItem('advent-code'))||ls.getItem('advent-splash')!==k)document.documentElement.classList.add('land')}catch(e){document.documentElement.classList.add('land')}try{document.documentElement.style.setProperty('--sh',Math.max(screen.width,screen.height)+'px')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -145,19 +145,17 @@ html.land{height:100%;background-color:#14202a;transition:--veil .45s;
  background-position:center;background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
  background-blend-mode:normal,overlay,normal,normal,normal,normal,normal,normal,normal}
 html.land.fade{--veil:var(--bg)}
-.bar-t,.bar-b,.fade-t,.fade-b{display:none;position:fixed;left:0;right:0;pointer-events:none}
-.bar-t{top:0;height:12px;background-color:#433422}.bar-b{bottom:0;height:12px;background-color:#232b19}
-/* Safari ignores colour changes on the strips but notices when they go, so drop them halfway through the fade. */
-/* Safari only updates its bars when the splash class comes off, so the picture fades out on a copy laid over the page while the page itself switches back early. */
-#scopy{position:fixed;inset:0;z-index:19;pointer-events:none;transition:opacity .45s}html.leaving #landing{display:block}html.leaving .bar-t,html.leaving .bar-b{display:none!important}
-.fade-t{top:0;height:14vh;background:linear-gradient(#433422,rgb(67 52 34/.55) 35%,rgb(67 52 34/0))}
-.fade-b{bottom:0;height:14vh;background:linear-gradient(rgb(35 43 25/0),rgb(35 43 25/.55) 65%,#232b19)}
-/* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
-@media not all and (display-mode:standalone){html.land{background-color:#232b19}.bar-t,.bar-b,.fade-t,.fade-b{display:block}}
+/* Safari draws its own bars in the page's base colour, so the picture stays inside the screen and blends into that colour at the top and bottom. */
+@media not all and (display-mode:standalone){html.land{background-color:var(--bg);background-image:linear-gradient(var(--veil),var(--veil)),linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 7%,transparent 22%,transparent 78%,color-mix(in srgb,var(--bg) 55%,transparent) 93%,var(--bg)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(rgb(8 12 10/.22),rgb(8 12 10/.22)),
+  radial-gradient(34% 55% at 66% 32%,rgb(179 36 44/.45) 0,transparent 70%),
+  radial-gradient(28% 50% at 80% 86%,rgb(242 196 92/.45) 0,transparent 75%),
+  radial-gradient(45% 55% at 20% 74%,rgb(31 90 58/.45) 0,transparent 72%),
+  linear-gradient(160deg,rgb(18 53 36/.45),rgb(11 31 21/.45)),url(../header.jpg),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAYADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDy+Oe7iRLvEXLnbJJGpzjnuPetXR7Sa5kkuXhkuTgNIisYvLBPPseKy4Y0aw8xmy0WSqvyoz7f/Wp0d3e2Mxi8xZvOVVcZDZXqFzWTfYcYtmpe+fHcl7GeSK3ZWXITGVPUe/1PJppSOLThI915R3Hb5ikGQHqBgZ7VbsL+3is/s1yXZ48vIWTIj54X1NQajbWlzOixtIzohOFbg554Pt3Fcl5c1nsejFUnC32n3JLSwhvSU03U1/exHzBLwqgYbb06j0qSZZptNbbfGKG0bdGzOMo5xnO0bhn1PXtUdkINLszcypcCGRwC23+Ie46d6q3DwXE86T3qJHOPMZ9pzgEHkDufStNXr0OOcVGVilqUlwscMMy22XxIs8R/1it6+2QfpXpNh4M8MR2MInL3EpQF3Sb5cn028YrzTU4dME4OkPNNbtzidNpB7jrz9arRw3SIFSQqPQHFTVpurFJS5S4T9m3pe5p39/byRiC4XzSgIjCRiMoM9Dn8eO1JY2s0qS3SKkNrCMhm+YqOwz3NFFaVNIozpSad0Q6jBLbwQzibzFuV3A4wT3I/CoINtxGipvRt+JG3fLz0wPWiitFsZMs6kHaMJDjbZr+8CtkjnGT+PUdqpwyW9ze2yXEZMKYVwjbSwJ655x1ooppaAdo3hyCXQ4nttiywrzH/ABH1JPeudceUxRxyOtFFebQnLmkmdlWK5Uz/2Q==);background-size:100% 100%,100% 100%,160px 160px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,auto 100%,auto 100%;background-repeat:no-repeat,no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;background-blend-mode:normal,normal,overlay,normal,normal,normal,normal,normal,normal,normal}}
 /* The home screen app reports a short viewport, so size the picture from the real screen height. */
 @media(display-mode:standalone){html.land{background-color:#232b19;height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
-html.land body>*:not(#landing):not(#scopy){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing):not(#scopy){opacity:0}
+html.land body>*:not(#landing){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing){opacity:0}
 #landing{display:none;position:fixed;inset:0;z-index:20;color:#fff;text-align:center;transition:opacity .45s}
 html.land #landing{display:block}.land-box{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #landing.out{opacity:0;pointer-events:none}
@@ -169,7 +167,7 @@ html.land #landing{display:block}.land-box{position:fixed;inset:0;display:flex;a
 </style>
 </head>
 <body>
-<div id="landing" aria-hidden="true"><div class="fade-t"></div><div class="fade-b"></div><div class="bar-t"></div><div class="bar-b"></div><div id="dbg" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);font:11px/1.4 ui-monospace,monospace;color:#fff;opacity:.85;z-index:30;text-align:center;white-space:pre"></div><div id="probe" style="position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
+<div id="landing" aria-hidden="true">
   <div class="land-box"><div class="land-in">
     <h1>Advent <span id="landYear"></span></h1>
     <span class="pill" id="landDay"></span>
@@ -450,15 +448,9 @@ if(!live){note('Preview: this copy is not connected to a database yet.');
 {const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   if(document.documentElement.classList.contains('land')){
     const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
-    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;const H=document.documentElement,cs=getComputedStyle(H),O=document.createElement('div');O.id='scopy';
-      ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode'].forEach(k=>O.style[k]=cs[k]);document.body.appendChild(O);
-      L.classList.add('out');requestAnimationFrame(()=>requestAnimationFrame(()=>O.style.opacity='0'));
-      setTimeout(()=>{H.classList.add('leaving');H.classList.remove('land');document.querySelector('meta[name=theme-color]').content='#16202b'},200);
-      setTimeout(()=>{H.classList.remove('leaving');O.remove();L.classList.remove('out')},450)};
+    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>{document.documentElement.classList.remove('land','fade');L.classList.remove('out')},450)};
     L.addEventListener('click',hide);setTimeout(hide,2200)}}
 render();load();
-setTimeout(()=>{try{const pr=$('#probe'),cs=getComputedStyle(pr),vv=window.visualViewport,m=n=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;height:'+n;document.body.appendChild(e);const h=e.getBoundingClientRect().height;e.remove();return Math.round(h)};
-$('#dbg').textContent=`screen ${screen.width}x${screen.height}  inner ${innerWidth}x${innerHeight}\nvv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' top '+Math.round(vv.offsetTop):'-'}  html ${document.documentElement.clientHeight}\nsafe top ${cs.paddingTop} bottom ${cs.paddingBottom}\nvh ${m('100vh')} svh ${m('100svh')} lvh ${m('100lvh')} dvh ${m('100dvh')}\nstandalone ${matchMedia('(display-mode:standalone)').matches} ${navigator.standalone}`}catch(e){$('#dbg').textContent=String(e)}},300);
 setInterval(()=>{header();if(document.visibilityState==='visible')load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 }
