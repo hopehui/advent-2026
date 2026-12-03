@@ -148,7 +148,8 @@ html.land.fade{--veil:var(--bg)}
 .bar-t,.bar-b,.fade-t,.fade-b{display:none;position:fixed;left:0;right:0;pointer-events:none}
 .bar-t{top:0;height:12px;background-color:#433422}.bar-b{bottom:0;height:12px;background-color:#232b19}
 /* Safari ignores colour changes on the strips but notices when they go, so drop them halfway through the fade. */
-html.land.unbar{background-color:var(--bg)!important}html.land.unbar .bar-t,html.land.unbar .bar-b{display:none!important}
+/* Safari only updates its bars when the splash class comes off, so the picture fades out on a copy laid over the page while the page itself switches back early. */
+#scopy{position:fixed;inset:0;z-index:19;pointer-events:none;transition:opacity .45s}html.leaving #landing{display:block}html.leaving .bar-t,html.leaving .bar-b{display:none!important}
 .fade-t{top:0;height:14vh;background:linear-gradient(#433422,rgb(67 52 34/.55) 35%,rgb(67 52 34/0))}
 .fade-b{bottom:0;height:14vh;background:linear-gradient(rgb(35 43 25/0),rgb(35 43 25/.55) 65%,#232b19)}
 /* Safari can't show the page under its top bar, so the bar takes the colour of the picture's top edge and the picture fades into it. */
@@ -156,7 +157,7 @@ html.land.unbar{background-color:var(--bg)!important}html.land.unbar .bar-t,html
 /* The home screen app reports a short viewport, so size the picture from the real screen height. */
 @media(display-mode:standalone){html.land{background-color:#232b19;height:var(--sh,100lvh);background-size:100% calc(var(--sh,100lvh)*2),160px 160px,100% calc(var(--sh,100lvh)*2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*1.2),100% calc(var(--sh,100lvh)*2),auto calc(var(--sh,100lvh)*1.2),auto calc(var(--sh,100lvh)*1.2)}}
 html.land body{overflow:hidden;background:transparent}
-html.land body>*:not(#landing){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing){opacity:0}
+html.land body>*:not(#landing):not(#scopy){transition:opacity .45s}html.land:not(.fade) body>*:not(#landing):not(#scopy){opacity:0}
 #landing{display:none;position:fixed;inset:0;z-index:20;color:#fff;text-align:center;transition:opacity .45s}
 html.land #landing{display:block}.land-box{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #landing.out{opacity:0;pointer-events:none}
@@ -449,7 +450,11 @@ if(!live){note('Preview: this copy is not connected to a database yet.');
 {const t=today();$('#landYear').textContent=YEAR;$('#landDay').textContent=t===0?'Starts 1 December':t<=DAYS?`Day ${t} of 24`:'Happy Christmas';
   if(document.documentElement.classList.contains('land')){
     const d=new Date();store.set('advent-splash',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
-    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;L.classList.add('out');document.documentElement.classList.add('fade');setTimeout(()=>document.documentElement.classList.add('unbar'),200);setTimeout(()=>{document.documentElement.classList.remove('land','fade','unbar');document.querySelector('meta[name=theme-color]').content='#16202b';L.classList.remove('out')},450)};
+    let gone=false;const L=$('#landing'),hide=()=>{if(gone)return;gone=true;const H=document.documentElement,cs=getComputedStyle(H),O=document.createElement('div');O.id='scopy';
+      ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode'].forEach(k=>O.style[k]=cs[k]);document.body.appendChild(O);
+      L.classList.add('out');requestAnimationFrame(()=>requestAnimationFrame(()=>O.style.opacity='0'));
+      setTimeout(()=>{H.classList.add('leaving');H.classList.remove('land');document.querySelector('meta[name=theme-color]').content='#16202b'},200);
+      setTimeout(()=>{H.classList.remove('leaving');O.remove();L.classList.remove('out')},450)};
     L.addEventListener('click',hide);setTimeout(hide,2200)}}
 render();load();
 setTimeout(()=>{try{const pr=$('#probe'),cs=getComputedStyle(pr),vv=window.visualViewport,m=n=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;height:'+n;document.body.appendChild(e);const h=e.getBoundingClientRect().height;e.remove();return Math.round(h)};
